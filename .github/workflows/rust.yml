@@ -24,7 +24,7 @@ jobs:
       - name: Set up Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
       - name: Set up pnpm and Node.js
-        uses: pnpm/setup@v3.0.0
+        uses: pnpm/setup@v3.2.0
         with:
           working-directory: cli
           runtime: node@26
