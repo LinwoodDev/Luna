@@ -1,16 +1,14 @@
 {
   "name": "cli",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "packageManager": "pnpm@11.10.0",
+  "description": "Styles embedded in the Luna Rust CLI",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.8.1",
   "dependencies": {
-    "@linwooddev/style": "^0.4.2"
+    "@linwooddev/style": "^0.4.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=26.10.0"
   }
 }

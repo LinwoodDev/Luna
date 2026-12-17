@@ -33,6 +33,18 @@ Luna stands for **Lightweight Universal Networked Assets**.
 It is a static asset registry generator: you store asset metadata in TOML, Luna builds a versioned JSON index and an optional browsable documentation website. Apps can consume the index without a backend, login system, or custom server.
 Read more in the [documentation](https://luna.linwood.dev/docs/v1/intro).
 
+## Create your own registry
+
+```sh
+luna_cli init --path my-registry --name "My registry"
+cd my-registry
+luna_cli check
+luna_cli build --bundle all
+luna_cli preview
+```
+
+The starter includes a working example, contribution guide, issue forms, a PR template, automatic validation, and GitHub Pages publishing. Follow the [getting started guide](https://luna.linwood.dev/docs/v1/getting-started/) for installation, adding assets, and enabling Pages and required checks. The executable is named `luna_cli`.
+
 ## Official Apps
 
 Planned:
@@ -49,8 +61,8 @@ The API is not yet stable, but the CLI is usable.
 
 Current todos:
 
-- [x] Repository validation (`luna check` / `luna validate`)
-- [x] JSON Schema output (`luna schema`)
+- [x] Repository validation (`luna_cli check` / `luna_cli validate`)
+- [x] JSON Schema output (`luna_cli schema`)
 - [x] Implement a bundling system to host assets in the docs
   - [x] Avatars
   - [x] Asset items
@@ -72,14 +84,14 @@ You can use Luna in your GitHub Actions workflow to generate your site.
 ```yaml
 steps:
   - uses: actions/checkout@v7
-  - uses: LinwoodDev/Luna@v0.1.0
+  - uses: LinwoodDev/Luna@develop
     with:
       command: 'build'
       path: 'output/docs'
       index_path: 'output/index.json'
 ```
 
-During development you can pin `@main` or `@develop`, but release tags are the recommended input for reproducible builds.
+This development example uses `@develop`; pin a release containing the required features or a full commit SHA for reproducible builds. The [starter workflow](starter/.github/workflows/registry.yml) validates PRs and publishes to GitHub Pages after merging.
 
 If you only want to generate the index or docs separately, you can use the `generate` or `docs` commands.
 
@@ -88,7 +100,7 @@ If you only want to generate the index or docs separately, you can use the `gene
 You can override the built-in Handlebars templates and bundled public files by passing a custom root directory:
 
 ```bash
-luna docs output/docs output/index.json --custom-root custom-docs
+luna_cli docs output/docs output/index.json --custom-root custom-docs
 ```
 
 Supported override structure inside `custom-docs`:
@@ -99,6 +111,23 @@ Supported override structure inside `custom-docs`:
 - `public/**/*` (for files like `search.js`, `download.js`, `main.css`, ...)
 
 Only files you provide are overridden; all other files still use Luna defaults.
+
+## Project structure
+
+- `api/`: Rust models, repository validation, and JSON Schema generation.
+- `generator/`: Rust static site and template library.
+- `cli/`: command-line application and embedded website assets.
+- `docs/`: Astro and Starlight documentation using shared Linwood styles.
+- `example/`: sample asset repository for testing the CLI.
+- `.github/workflows/`: Rust quality checks, release builds and demo generation, documentation, and Docker builds.
+
+The workspace uses the Rust version in `rust-toolchain.toml`, Node.js 26, and pnpm in each `package.json`. Install the CLI's styles before compiling:
+
+```sh
+pnpm --dir cli install --frozen-lockfile
+cargo build --workspace --all-features --locked
+cargo test --workspace --all-features --locked
+```
 
 ## Contributing
 

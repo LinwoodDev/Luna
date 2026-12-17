@@ -1,8 +1,8 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import react from "@astrojs/react";
-import remarkHeadingID from "remark-heading-id";
-import remarkGemoji from "remark-gemoji";
+import linwoodStarlight from "@linwooddev/starlight-style";
+import { satteri } from "@astrojs/markdown-satteri";
 import AstroPWA from "@vite-pwa/astro";
 import manifest from "./webmanifest.json";
 
@@ -10,13 +10,16 @@ import manifest from "./webmanifest.json";
 export default defineConfig({
   site: "https://luna.linwood.dev",
   markdown: {
-    remarkPlugins: [remarkHeadingID, remarkGemoji],
+    processor: satteri({ features: { headingAttributes: true } }),
   },
   integrations: [
     starlight({
+      plugins: [linwoodStarlight()],
+      editLink: {
+        baseUrl: "https://github.com/LinwoodDev/Luna/edit/develop/docs/",
+      },
       title: "Linwood Luna",
       customCss: [
-        "./src/styles/linwood-style.scss",
         "./src/styles/custom.scss",
       ],
       logo: {
@@ -33,7 +36,6 @@ export default defineConfig({
       components: {
         Head: "./src/components/Head.astro",
         Footer: "./src/components/Footer.astro",
-        ContentPanel: "./src/components/ContentPanel.astro",
       },
       sidebar: [
         {
@@ -41,6 +43,8 @@ export default defineConfig({
           items: [
             // Each item here is one entry in the navigation menu.
             { label: "Introduction", slug: "docs/v1/intro" },
+            { label: "Create a registry", slug: "docs/v1/getting-started" },
+            { label: "Registry contributions", slug: "docs/v1/contributing" },
             { label: "API", slug: "docs/v1/api" },
           ],
         },
@@ -94,7 +98,7 @@ export default defineConfig({
         navigateFallback: "/404",
         ignoreURLParametersMatching: [/./],
         globPatterns: [
-          "**/*.{html,js,css,png,svg,json,ttf,pf_fragment,pf_index,pf_meta,pagefind,wasm}",
+          "**/*.{html,js,css,png,svg,json,woff,woff2,pf_fragment,pf_index,pf_meta,pagefind,wasm}",
         ],
       },
       experimental: {

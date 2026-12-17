@@ -2,119 +2,87 @@ name: Rust build
 
 on:
   push:
+    branches: [main, develop]
+    tags: ["v*", stable, nightly]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   build:
+    name: Rust build
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        project: ["api", "cli", "generator"]
-    defaults:
-      run:
-        working-directory: ${{ matrix.project }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
-      - uses: pnpm/action-setup@v6
-        if: matrix.project == 'cli'
         with:
-          package_json_file: ${{ matrix.project }}/package.json
-          run_install: true
-      - name: Install Node.js
-        uses: actions/setup-node@v6
-        if: matrix.project == 'cli'
+          persist-credentials: false
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v2
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@v3.0.0
         with:
-          node-version: 26
-          cache: "pnpm"
-          cache-dependency-path: "${{ matrix.project }}/pnpm-lock.yaml"
-      - name: Build
-        run: cargo build --verbose --release
-      - name: Run tests
-        run: cargo test --verbose
-      - name: Run clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
-      - name: Upload artifacts
+          working-directory: cli
+          runtime: node@26
+          cache: true
+          require-lockfile: true
+      - name: Build workspace
+        run: cargo build --workspace --all-features --release --locked
+      - name: Upload CLI
         uses: actions/upload-artifact@v7
-        if: matrix.project == 'cli'
         with:
           name: cli-artifacts
-          path: target/release/
+          path: target/release/luna_cli
+          if-no-files-found: error
+
   demo:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: build
     defaults:
       run:
         working-directory: example
     steps:
       - uses: actions/checkout@v7
-      - name: Download CLI artifacts
+        with:
+          persist-credentials: false
+      - name: Download CLI
         uses: actions/download-artifact@v8
         with:
           name: cli-artifacts
           path: example/cli
-      - name: Make CLI executable
-        run: chmod +x cli/luna_cli
-      - name: Build index.json
+      - name: Validate and build example
         run: |
-          ./cli/luna_cli generate
-      - name: Build docs
-        run: |
-          ./cli/luna_cli docs
+          chmod +x cli/luna_cli
+          ./cli/luna_cli check
+          ./cli/luna_cli build --bundle none
+      - name: Upload example site
+        uses: actions/upload-artifact@v7
+        with:
+          name: example-site
+          path: example/output/
+          if-no-files-found: error
       - name: Deploy to SFTP
-        if: github.ref == 'refs/heads/develop'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
         env:
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_KEY: ${{ secrets.SFTP_KEY }}
-          SFTP_KNOWN_HOSTS: ${{secrets.SFTP_KNOWN_HOSTS}}
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
         run: |
-          echo "$SFTP_KEY" > sftp_key
-          chmod 600 sftp_key
-          echo "$SFTP_KNOWN_HOSTS" > known_hosts
-          chmod 600 known_hosts
-          rsync -avz --delete -e "ssh -i sftp_key -o UserKnownHostsFile=known_hosts" output/docs/ $SFTP_USERNAME@$SFTP_HOST:/var/www/demo.luna.linwood
-  build-docker:
-    runs-on: ubuntu-24.04
-    if: github.event_name != 'pull_request'
-    steps:
-      - name: ⬆️ Checkout
-        uses: actions/checkout@v7
-      - name: Set Docker tag
-        id: docker_tag
-        run: |
-          if [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
-            echo "tag=latest" >> $GITHUB_ENV
-          elif [[ "${GITHUB_REF}" == "refs/heads/develop" ]]; then
-            echo "tag=dev" >> $GITHUB_ENV
-          elif [[ "${GITHUB_REF}" == refs/tags/v* || "${GITHUB_REF}" == "refs/tags/stable" || "${GITHUB_REF}" == "refs/tags/nightly" ]]; then
-            echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
-          else
-            echo "tag=unknown" >> $GITHUB_ENV
-          fi
-      - name: Log Docker tag
-        run: echo "Docker tag is ${{ env.tag }}"
-      - name: Login to Docker Hub
-        uses: docker/login-action@v4
-        if: ${{ env.tag != 'unknown' }}
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
-        if: ${{ env.tag != 'unknown' }}
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-        if: ${{ env.tag != 'unknown' }}
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v7
-        if: ${{ env.tag != 'unknown' }}
-        with:
-          context: .
-          file: ./Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: linwooddev/luna:${{ env.tag }}
+          umask 077
+          key_file="$(mktemp)"
+          hosts_file="$(mktemp)"
+          trap 'rm -f "$key_file" "$hosts_file"' EXIT
+          printf '%s\n' "$SFTP_KEY" > "$key_file"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$hosts_file"
+          rsync -avz --delete -e "ssh -i $key_file -o UserKnownHostsFile=$hosts_file" output/docs/ "$SFTP_USERNAME@$SFTP_HOST:/var/www/demo.luna.linwood"

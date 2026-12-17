@@ -1,20 +1,20 @@
 ---
-title: MacOS
+title: macOS
 ---
 
-![Nightly release version](https://img.shields.io/badge/dynamic/yaml?color=F0DEAE&label=Nightly&query=%24.version&url=https%3A%2F%2Fraw.githubusercontent.com%2FLinwoodDev%2FLuna%2Fnightly%2Fserver%2Fpubspec.yaml&style=for-the-badge)
+Luna is a command-line tool named `luna_cli`.
 
-import { Tabs, TabItem, CardGrid } from '@astrojs/starlight/components';
-import DownloadButton from '/src/components/DownloadButton.astro';
+## Install
 
-## Links
+Open the [GitHub releases](https://github.com/LinwoodDev/Luna/releases) and download a `.tar.gz` archive for macOS matching your CPU architecture. Archive names include their Rust target, such as `x86_64-unknown-linux-gnu` or `aarch64-apple-darwin`. If your platform or architecture has no published binary yet, follow [Build your own](/downloads/build-your-own/).
 
-<Tabs>
-<TabItem label="Nightly">
-  <CardGrid>
-    <DownloadButton href="https://github.com/LinwoodDev/luna/releases/download/nightly/linwood-luna-server-macos.zip" title="Server"/>
-  </CardGrid>
-</TabItem>
-</Tabs>
+Extract the archive and add the directory containing `luna_cli` to your PATH. macOS may ask you to approve a downloaded executable under Privacy & Security.
 
-Read more about the nightly version of Luna [here](/community/nightly).
+```sh
+luna_cli --version
+luna_cli --help
+```
+
+Release binaries are built by the **Release CLI** workflow when a `v*` tag is pushed. For an unreleased version, build from `develop` or use the [Docker image](/docs/v1/getting-started/). Building from source requires Node.js 26; running a binary does not.
+
+Then follow [Create a registry](/docs/v1/getting-started/).

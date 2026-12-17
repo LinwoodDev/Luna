@@ -22,7 +22,14 @@ body:
     id: version
     attributes:
       label: Version
-      description: What version of our software are you running? You can find it with `luna --version`.
+      description: What version of our software are you running? You can find it with `luna_cli --version`.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the command, operating system, and a minimal TOML example if relevant.
     validations:
       required: true
   - type: textarea

@@ -6,3 +6,6 @@ cli/target/
 generator/target/
 docs/node_modules/
 cli/node_modules/
+docs/.astro/
+docs/dist/
+example/output/

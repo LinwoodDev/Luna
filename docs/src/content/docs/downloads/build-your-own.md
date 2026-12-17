@@ -2,9 +2,20 @@
 title: "Build your own"
 ---
 
-1. Install git and [Rust](https://rustup.rs/)
-2. Clone the repository
-3. Navigate to the cli directory
-4. Use cargo to compile the application
-   * `cargo build --release`
-5. The compiled files are in the target directory (`../target/release/luna_cli`)
+1. Install Git, [Rust via rustup](https://rustup.rs/), [Node.js](https://nodejs.org/), and [pnpm](https://pnpm.io/installation).
+2. Clone the repository and enter its root directory. Use Node.js 26 and the pnpm version in `cli/package.json`. Rustup reads `rust-toolchain.toml` automatically.
+3. Install the CLI's styles before compiling:
+
+   ```sh
+   pnpm --dir cli install --frozen-lockfile
+   ```
+
+4. Build the CLI:
+
+   ```sh
+   cargo build -p luna_cli --release --locked
+   ```
+
+5. The executable is `target/release/luna_cli` (`luna_cli.exe` on Windows). Run it with `--help` to see the available commands.
+
+To try it, enter `example/` and run `../target/release/luna_cli check`, followed by `../target/release/luna_cli build` and `../target/release/luna_cli preview`.

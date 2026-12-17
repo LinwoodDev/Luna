@@ -1,44 +1,57 @@
-name: Deploy documentation
+name: Documentation
 
 on:
-  # Trigger the workflow every time you push to the `main` branch
-  # Using a different branch name? Replace `main` with your branch’s name
   push:
-  # Allows you to run this workflow manually from the Actions tab on GitHub.
+    branches: [main, develop]
+  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
+    name: Documentation build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: docs
     steps:
       - uses: actions/checkout@v7
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
         with:
-          package_json_file: docs/package.json
-      - name: Use Node.js
-        uses: actions/setup-node@v6
+          persist-credentials: false
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@v3.0.0
         with:
-          node-version: 26
-          cache: "pnpm"
-          cache-dependency-path: docs/pnpm-lock.yaml
-      - name: Install dependencies
-        run: pnpm install
-      - name: Build
+          working-directory: docs
+          runtime: node@26
+          cache: true
+          require-lockfile: true
+      - name: Check and build documentation
         run: pnpm build
+      - name: Upload documentation
+        uses: actions/upload-artifact@v7
+        with:
+          name: documentation
+          path: docs/dist/
+          if-no-files-found: error
       - name: Deploy to SFTP
-        if: github.ref == 'refs/heads/develop'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
         env:
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_KEY: ${{ secrets.SFTP_KEY }}
-          SFTP_KNOWN_HOSTS: ${{secrets.SFTP_KNOWN_HOSTS}}
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
         run: |
-          echo "$SFTP_KEY" > sftp_key
-          chmod 600 sftp_key
-          echo "$SFTP_KNOWN_HOSTS" > known_hosts
-          chmod 600 known_hosts
-          rsync -avz --delete -e "ssh -i sftp_key -o UserKnownHostsFile=known_hosts" dist/ $SFTP_USERNAME@$SFTP_HOST:/var/www/luna.linwood
+          umask 077
+          key_file="$(mktemp)"
+          hosts_file="$(mktemp)"
+          trap 'rm -f "$key_file" "$hosts_file"' EXIT
+          printf '%s\n' "$SFTP_KEY" > "$key_file"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$hosts_file"
+          rsync -avz --delete -e "ssh -i $key_file -o UserKnownHostsFile=$hosts_file" dist/ "$SFTP_USERNAME@$SFTP_HOST:/var/www/luna.linwood"

@@ -21,33 +21,11 @@ Current asset systems uses a server to host the asset system which means that yo
 
 Luna also doesn't use any login system to allow anonymous access to the assets. All asset changes are done inside the repository and then generated into the static files.
 
-## How to setup Luna
+## Get started
 
-It is recommended to use a git repository to host the assets.
-You can use any git hosting provider like GitHub, GitLab, or Bitbucket.
-Run `luna init` to create a new Luna repository.
-This will create a `config.toml` file which is used to change general settings for the repository.
+Follow [Create a registry](/docs/v1/getting-started/) to install the CLI, create a working project, add your first asset, and publish with GitHub Pages.
 
-Add authors and assets:
-
-```bash
-luna create author codedoctor --display-name "Code Doctor"
-luna create asset codedoctor starter-pack
-```
-
-Edit the generated TOML files, then validate the repository:
-
-```bash
-luna check
-```
-
-Generate the index file and documentation:
-
-```bash
-luna build output/docs output/index.json
-```
-
-Now you can host the `output` folder on any static hosting provider like GitHub Pages, Netlify, or Vercel.
+`luna_cli init` creates a starter with sample content, contribution instructions, issue forms, PR checks, and a publishing workflow. See [Registry contributions](/docs/v1/contributing/) for the issue and PR process.
 
 ## Repository format
 
@@ -61,4 +39,4 @@ content/
         config.toml
 ```
 
-Assets are namespaced as `{author}/{name}`. Luna validates that the stored `id` matches this namespace, that referenced authors exist, that hashes are valid, and that compatibility metadata is well formed.
+Assets are namespaced as `{author}/{name}`. Luna validates that the stored `id` matches this namespace, that referenced authors exist, that hashes are valid, and that required version metadata is present.

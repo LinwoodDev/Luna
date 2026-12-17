@@ -1,17 +1,7 @@
 ---
-title: Nightly Builds
+title: Development builds
 ---
 
-:::warning
+The `develop` branch contains the latest work and can change before a release. Build it using [Build your own](/downloads/build-your-own/) or use the `linwooddev/luna:dev` Docker image after its workflow has completed.
 
-Do not use the nightly version of Luna for production.
-
-:::
-
-Nightly builds are designed to give you the option to test the latest version and get the newest features
-and give feedback.
-
-## Get the builds
-
-Go to the download pages of your platform.
-All nightly builds get also published as pre-release on github.
+Rust build workflow runs also upload a Linux CLI artifact. These artifacts are development snapshots; the **Release CLI** workflow publishes platform archives when a `v*` tag is pushed. Select a published release for reproducible production use.

@@ -1,41 +1,51 @@
-#!/bin/sh -l
+#!/bin/sh
+set -eu
 
-# If args input is provided, use it directly
-if [ -n "$INPUT_ARGS" ]; then
-    exec luna_cli $INPUT_ARGS
+# Docker CLI arguments take precedence over Action inputs.
+if [ "$#" -gt 0 ]; then
+    exec luna_cli "$@"
+fi
+
+if [ -n "${INPUT_ARGS:-}" ]; then
+    # Legacy raw args are whitespace-separated, with glob expansion disabled.
+    set -f
+    set -- $INPUT_ARGS
+    exec luna_cli "$@"
 fi
 
 COMMAND="${INPUT_COMMAND:-generate}"
-CMD="luna_cli $COMMAND"
+set -- "$COMMAND"
 
-if [ "$COMMAND" = "generate" ]; then
-    if [ -n "$INPUT_PATH" ]; then
-        CMD="$CMD $INPUT_PATH"
-    fi
-elif [ "$COMMAND" = "docs" ] || [ "$COMMAND" = "build" ]; then
-    PATH_VAL="${INPUT_PATH:-output/docs}"
-    # If index path is set, we must provide path
-    if [ -n "$INPUT_INDEX_PATH" ]; then
-        CMD="$CMD $PATH_VAL $INPUT_INDEX_PATH"
-    elif [ -n "$INPUT_PATH" ]; then
-        # If only path is set
-        CMD="$CMD $INPUT_PATH"
-    fi
-    
-    if [ -n "$INPUT_PAGE_SIZE" ]; then
-        CMD="$CMD --page-size $INPUT_PAGE_SIZE"
-    fi
-    if [ -n "$INPUT_BUNDLE" ]; then
-        CMD="$CMD --bundle $INPUT_BUNDLE"
-    fi
-    if [ -n "$INPUT_CUSTOM_ROOT" ]; then
-        CMD="$CMD --custom-root $INPUT_CUSTOM_ROOT"
-    fi
-elif [ "$COMMAND" = "check" ] || [ "$COMMAND" = "validate" ]; then
-    if [ -n "$INPUT_PATH" ]; then
-        CMD="$CMD --path $INPUT_PATH"
-    fi
-fi
+case "$COMMAND" in
+    generate|schema)
+        if [ -n "${INPUT_PATH:-}" ]; then
+            set -- "$@" "$INPUT_PATH"
+        fi
+        ;;
+    docs|build)
+        if [ -n "${INPUT_INDEX_PATH:-}" ]; then
+            set -- "$@" "${INPUT_PATH:-output/docs}" "$INPUT_INDEX_PATH"
+        elif [ -n "${INPUT_PATH:-}" ]; then
+            set -- "$@" "$INPUT_PATH"
+        fi
+        if [ -n "${INPUT_PAGE_SIZE:-}" ]; then
+            set -- "$@" --page-size "$INPUT_PAGE_SIZE"
+        fi
+        if [ -n "${INPUT_BUNDLE:-}" ]; then
+            set -- "$@" --bundle "$INPUT_BUNDLE"
+        fi
+        if [ -n "${INPUT_CUSTOM_ROOT:-}" ]; then
+            set -- "$@" --custom-root "$INPUT_CUSTOM_ROOT"
+        fi
+        if [ -n "${INPUT_BASE_PATH:-}" ]; then
+            set -- "$@" --base-path "$INPUT_BASE_PATH"
+        fi
+        ;;
+    check|validate)
+        if [ -n "${INPUT_PATH:-}" ]; then
+            set -- "$@" --path "$INPUT_PATH"
+        fi
+        ;;
+esac
 
-echo "Running: $CMD"
-exec $CMD
+exec luna_cli "$@"

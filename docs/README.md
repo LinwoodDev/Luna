@@ -1,44 +1,29 @@
-# Luna Documentation
+# Luna documentation
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+The documentation uses Astro and Starlight. Shared Linwood styling, fonts, search, content panels, and download buttons come from `@linwooddev/starlight-style`, matching Butterfly's documentation setup.
 
-## 🚀 Project Structure
+## Structure
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
+- `src/content/docs/`: Markdown and MDX pages, including versioned guides in `docs/v1/`.
+- `src/content.config.ts`: shared Starlight content collection.
+- `src/components/`: Luna's PWA head, footer, and shared download button wrapper.
+- `src/styles/custom.scss`: Luna's colors and local styles.
+- `public/`: logos and static assets.
+- `astro.config.mjs`: navigation, integrations, and the PWA configuration.
 
+## Development
+
+Install Node.js 26 and pnpm using the version in `package.json`. Run these commands from the repository root:
+
+```sh
+pnpm --dir docs install --frozen-lockfile
+pnpm --dir docs dev
 ```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   ├── docs/
-│   │   └── config.ts
-│   └── env.d.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
-```
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+| Command | Action |
+| --- | --- |
+| `pnpm --dir docs check` | Check Astro and TypeScript |
+| `pnpm --dir docs build` | Check and build the site into `docs/dist/` |
+| `pnpm --dir docs preview` | Preview the production build |
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
-
-Static assets, like favicons, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                | Action                                           |
-| :--------------------- | :----------------------------------------------- |
-| `pnpm install`         | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+CI checks and builds documentation for pull requests and pushes to `main` and `develop`. Pushes to `develop` also deploy the site. The shared style packages are pinned to the same Git commit; update both together and regenerate `pnpm-lock.yaml`.

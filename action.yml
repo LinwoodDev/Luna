@@ -13,7 +13,7 @@ inputs:
     description: 'Output path (for generate/docs/build) or input path (for index)'
     required: false
   index_path:
-    description: 'Input index path (only for docs command)'
+    description: 'Index path (input for docs, output for build)'
     required: false
   page_size:
     description: 'Page size (only for docs command)'
@@ -23,6 +23,9 @@ inputs:
     required: false
   custom_root:
     description: 'Custom docs root containing templates, components, layouts, and public files'
+    required: false
+  base_path:
+    description: 'Published site path, such as /my-registry/ for GitHub Pages (docs/build)'
     required: false
   args:
     description: 'Raw arguments to pass to the CLI (overrides other inputs)'

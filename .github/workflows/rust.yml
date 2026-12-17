@@ -1,0 +1,44 @@
+name: Rust quality
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Rust quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v2
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@v3.0.0
+        with:
+          working-directory: cli
+          runtime: node@26
+          cache: true
+          require-lockfile: true
+      - name: Verify formatting
+        run: cargo fmt --all -- --check
+      - name: Run tests
+        run: cargo test --workspace --all-features --locked
+      - name: Verify published JSON Schema
+        run: |
+          cargo run -p luna_cli --locked -- schema docs/public/schemas/index-v1.schema.json
+          git diff --exit-code -- docs/public/schemas/index-v1.schema.json
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - name: Check generator without optional template engines
+        run: cargo check -p luna_generator --no-default-features --locked
