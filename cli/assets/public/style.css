@@ -28,11 +28,30 @@ main {
     transform: translateY(0);
 }
 
-.author-avatar {
-    width: 8rem;
-    height: 8rem;
+.author-profile {
+    margin-bottom: 1.5rem;
+}
+
+.author-profile h1 {
+    line-height: 1.2;
+}
+
+.author-profile .asset-icon {
     border-radius: 50%;
     object-fit: cover;
+}
+
+.author-profile p {
+    max-width: 70ch;
+}
+
+.author-profile .btn {
+    margin: 0;
+    max-width: 100%;
+}
+
+.author-profile + section h2 {
+    font-size: 1.25rem;
 }
 
 .checksum-row {

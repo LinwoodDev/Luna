@@ -100,6 +100,14 @@ fn build_engine() -> Result<HandlebarsTemplateEngine<'static>, DocsError> {
     // Use the same ID-based hue as search.js, including for non-ASCII names.
     handlebars_helper!(hue: |id: str| id.bytes().fold(0u32, |h, byte| (31*h + u32::from(byte)) % 360));
     engine.registry().register_helper("hue", Box::new(hue));
+    handlebars_helper!(link_host: |url: str| {
+        reqwest::Url::parse(url).ok()
+            .and_then(|parsed| parsed.host_str().map(str::to_owned))
+            .unwrap_or_else(|| url.to_owned())
+    });
+    engine
+        .registry()
+        .register_helper("link_host", Box::new(link_host));
     // slug helper for building category URLs
     handlebars_helper!(slug: |s: str| {
         slugify(s)

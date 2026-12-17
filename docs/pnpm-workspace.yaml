@@ -1,8 +1,8 @@
 allowBuilds:
   '@parcel/watcher': true
   sharp: true
-# Starlight 0.42 uses markdown-satteri 0.4. MDX 8.2 requires 0.5.
 overrides:
-  '@astrojs/starlight>@astrojs/mdx': '~8.1.6'
+  # MDX 8.2 requires the same Satteri integration as the docs.
+  "@astrojs/starlight>@astrojs/markdown-satteri": "~0.5.0"
   # Resolve the patched selector parser while SVGO still requests 7.x.
   'css-what@<8.1.0': '^8.1.0'

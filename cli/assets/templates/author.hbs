@@ -1,33 +1,34 @@
-{{#> layouts/main.hbs active_page="" title=author.name}}
-<div class="container">
-    <div class="row wrap justify-center align-start gap-lg mv-xl">
-        <section class="card paper col align-center gap-sm max-w-md flex" aria-label="Author profile">
-            {{#if author.avatar_url}}
-            <img class="author-avatar" src="{{author.avatar_url}}" alt="{{display author}}">
-            {{/if}}
-            <h1 class="m-none text-center">{{display author}}</h1>
-            <p class="m-none">@{{author.name}}</p>
-            <p class="text bold m-none">{{len assets}} {{#if (eq (len assets) 1)}}asset{{else}}assets{{/if}}</p>
-            {{#if author.description}}<p class="text m-none">{{author.description}}</p>{{/if}}
-            <div class="row wrap justify-center gap-xs mt-sm">
-                {{#if author.email}}
-                <a class="btn secondary" href="mailto:{{author.email}}">Email author</a>
-                {{/if}}
-                {{#each author.links}}
-                <a class="btn secondary" href="{{this}}" target="_blank" rel="noopener noreferrer">{{this}} <span aria-hidden="true">↗</span></a>
-                {{/each}}
+{{#> layouts/main.hbs active_page="" title=(display author)}}
+<div class="asset-catalog">
+    <section class="author-profile col gap-sm" aria-label="Author profile">
+        <div class="row align-center gap-sm">
+            {{> components/icon.hbs image=author.avatar_url title=(display author) key=author.name}}
+            <div class="flex">
+                <h1 class="m-none">{{display author}}</h1>
+                {{#if author.display_name}}<span>@{{author.name}}</span>{{/if}}
             </div>
-        </section>
-        <section class="col gap-md flex min-w-md" aria-label="Author assets">
-            <h2>Published assets</h2>
-            <ul class="col gap-sm p-none">
-                {{#each assets}}
-                {{> components/asset.hbs }}
-                {{else}}
-                <li class="card paper">No assets found.</li>
-                {{/each}}
-            </ul>
-        </section>
-    </div>
+        </div>
+        {{#if author.description}}<p class="m-none">{{author.description}}</p>{{/if}}
+        {{#if (or author.email author.links)}}
+        <div class="row wrap gap-xs">
+            {{#if author.email}}
+            <a class="btn secondary" href="mailto:{{author.email}}">Email author</a>
+            {{/if}}
+            {{#each author.links}}
+            <a class="btn secondary" href="{{this}}" title="{{this}}" target="_blank" rel="noopener noreferrer">{{link_host this}} <span aria-hidden="true">↗</span></a>
+            {{/each}}
+        </div>
+        {{/if}}
+    </section>
+    <section aria-label="Author assets">
+        <h2 class="m-none mb-sm">Published assets ({{len assets}})</h2>
+        <ul class="col gap-sm p-none">
+            {{#each assets}}
+            {{> components/item.hbs href=(concat author "/" name "/") title=(display this) description=summary key=id image=thumbnail_url detail=(concat "Version " current_version.name) }}
+            {{else}}
+            <li class="card paper">No assets found.</li>
+            {{/each}}
+        </ul>
+    </section>
 </div>
 {{/layouts/main.hbs}}
