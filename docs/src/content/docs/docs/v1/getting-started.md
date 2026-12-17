@@ -41,6 +41,8 @@ accent_color = "#75e6b2"
 
 Add the logo file alongside `config.toml` and choose a six-digit hex color that stands out against the dark background. The default image bundling copies the logo into the static output. Inter Variable and its license are included locally in every build.
 
+To display a plain-text message above the navigation on every page, set `notice` in the same section of `config.toml`. The message also appears in `index.json` as the top-level `notice` field. Omit the field to hide the banner.
+
 ## Add an author and asset
 
 ```sh

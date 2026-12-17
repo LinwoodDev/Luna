@@ -46,6 +46,8 @@ pub struct RepositoryInfo {
     pub logo_url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub accent_color: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notice: Option<String>,
     pub name: String,
     pub summary: Option<String>,
     pub description: Option<String>,

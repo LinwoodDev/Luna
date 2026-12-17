@@ -13,6 +13,17 @@ main {
     min-width: 0;
 }
 
+.library-notice {
+    padding: 0.5rem 1rem;
+    background: var(--ls-elevation);
+    color: var(--ls-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
 .skip-link {
     position: fixed;
     top: 0.5rem;

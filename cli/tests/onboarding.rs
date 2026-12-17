@@ -254,6 +254,7 @@ fn mixed_thumbnails_and_dates_are_available_in_static_html_and_json() {
     assert!(site.join(preview).is_file());
     assert!(gallery.contains(&format!(r#"href="{preview}""#)));
     let plain = fs::read_to_string(site.join("example/plain/index.html")).unwrap();
+    assert!(!plain.contains("library-notice"));
     assert!(!plain.contains("images.html"));
     assert!(!site.join("example/plain/images.html").exists());
 }
@@ -270,7 +271,7 @@ fn empty_library_bundles_fonts_and_optional_branding() {
 
     fs::write(
         &config,
-        "name = 'Library'\naccent_color = '#75e6b2'\nlogo_url = './mark.svg'",
+        "name = 'Library'\nnotice = 'Demo <only>'\naccent_color = '#75e6b2'\nlogo_url = './mark.svg'",
     )
     .unwrap();
     fs::write(
@@ -282,6 +283,7 @@ fn empty_library_bundles_fonts_and_optional_branding() {
     let site = registry.file("output/docs");
     let html = fs::read_to_string(site.join("index.html")).unwrap();
     assert!(html.contains("No assets yet"));
+    assert!(html.contains(r#"<aside class="library-notice">Demo &lt;only&gt;</aside>"#));
     assert!(html.contains("--ls-primary: #75e6b2"));
     assert!(html.contains("src=\"./assets/images/logo.svg\""));
     assert!(site.join("assets/images/logo.svg").is_file());

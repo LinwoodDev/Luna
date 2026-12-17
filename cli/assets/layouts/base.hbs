@@ -27,6 +27,9 @@
 
 <body>
     <a href="{{route_path}}#content" class="skip-link">Skip to content</a>
+    {{#if info.notice}}
+    <aside class="library-notice">{{info.notice}}</aside>
+    {{/if}}
     <main>
         {{> @partial-block }}
     </main>

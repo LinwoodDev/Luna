@@ -1,4 +1,5 @@
-name = "Linwood Library"
+name = "Linwood Library Demo"
+notice = "Explore this demo to see what Luna can do. The sample artwork and text are AI-generated."
 summary = "Explore editable SVG illustrations, repeating patterns, color palettes and printable paper."
 description = """
 Start a travel journal with **Alpine** on the cover and **Dot Paper** inside. For a different mood, sample the five colors in **Dusk** and recolor the mountains in your vector editor.

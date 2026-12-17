@@ -250,6 +250,12 @@
       "default": {},
       "type": "object"
     },
+    "notice": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "privacy": {
       "type": [
         "string",
