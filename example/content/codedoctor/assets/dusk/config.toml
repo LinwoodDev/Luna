@@ -1,0 +1,25 @@
+name = "dusk"
+display_name = "Dusk"
+author = "codedoctor"
+id = "codedoctor/dusk"
+summary = "A sunset palette that moves from deep violet to soft peach."
+description = """
+The skyline preview uses all five colors. Start with peach for the sky, then shift toward violet as you draw closer buildings.
+
+**Swatches, left to right**
+
+`#3D325E` `#775582` `#AD6585` `#E68B80` `#FFCB99`
+"""
+categories = ["Palettes"]
+license = "CC0-1.0"
+preview_urls = [
+  "./content/codedoctor/assets/dusk/dusk.svg",
+  "./content/codedoctor/assets/dusk/skyline.svg",
+]
+previous_versions = []
+
+[current_version]
+name = "1.0.0"
+changes = "Five equal-width swatches, each an editable rectangle."
+download_url = "./content/codedoctor/assets/dusk/dusk.svg"
+sha256 = "ab3dd86945a488943e989a16853509ea27eea690a51cb9a90537d212c9c46822"

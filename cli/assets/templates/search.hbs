@@ -1,13 +1,10 @@
 {{#> layouts/main.hbs title="Search" active_page="search"}}
 <div class="container mt-md">
-    <section class="long-section">
-        <h1>Search</h1>
-        <p>Filter {{asset_count}} {{#if (eq asset_count 1)}}asset{{else}}assets{{/if}} and {{author_count}} {{#if (eq author_count 1)}}author{{else}}authors{{/if}} instantly.</p>
-    </section>
-    <form class="col gap-lg mb-xl" method="get" action="search.html" role="search">
-        <section class="card paper col gap-md">
+    <h1>Search</h1>
+    <form class="col gap-md mb-xl" method="get" action="search.html" role="search">
+        <section class="col gap-sm">
             <div class="row gap-xs align-stretch">
-                <input aria-label="Search query" type="search" id="search-input" class="flex m-none form-control" name="q" placeholder="Search assets and authors…" autofocus>
+                <input aria-label="Search query" type="search" id="search-input" class="flex m-none form-control" name="q" placeholder="Search…" autofocus>
                 <button type="submit" class="btn primary">Search</button>
             </div>
 
@@ -20,8 +17,6 @@
                     <input type="checkbox" name="assets" id="search-assets" checked>
                     <label for="search-assets" class="form-label">Assets</label>
                 </div>
-            </div>
-            <div class="row wrap gap-sm align-center">
                 <select aria-label="Sort by" id="search-sort" name="sort">
                     <option value="name">Name (A–Z)</option>
                     <option value="reverse">Name (Z–A)</option>
@@ -29,7 +24,7 @@
                 <a class="btn secondary" href="search.html">Reset</a>
             </div>
 
-            <details>
+            <details {{#unless category_count}}hidden{{/unless}}>
                 <summary class="bold">Category filters</summary>
                 <div id="search-filters" hidden class="mt-sm">
                     <div id="search-categories" class="col gap-xs"></div>
@@ -54,8 +49,8 @@
         <section id="search-empty" hidden class="card paper text-center">
             <h3>Start searching</h3>
             <p>Enter a search term or select filters to find assets and authors.</p>
+            <a class="btn secondary" href="assets.html">Browse all assets</a>
         </section>
     </form>
 </div>
-<script src="search.js"></script>
 {{/layouts/main.hbs}}

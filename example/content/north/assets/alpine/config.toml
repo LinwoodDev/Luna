@@ -1,0 +1,30 @@
+name = "alpine"
+display_name = "Alpine"
+author = "north"
+id = "north/alpine"
+summary = "Three blue ridges and a pale morning sun for journal covers and posters."
+description = """
+The sun and each ridge are separate SVG shapes. Change the fills individually to create a new time of day, or use the dark foreground for a short title.
+
+The gallery includes a travel poster and the softer colors of the original release. To use the earlier artwork, download version 1.0.0 from the changelog.
+"""
+categories = ["Illustrations"]
+license = "CC0-1.0"
+thumbnail_url = "./content/north/assets/alpine/alpine.svg"
+preview_urls = [
+  "./content/north/assets/alpine/alpine.svg",
+  "./content/north/assets/alpine/poster.svg",
+  "./content/north/assets/alpine/alpine-original.svg",
+]
+
+[[previous_versions]]
+name = "1.0.0"
+changes = "The original palette uses lighter blues for the middle ridge and foreground."
+download_url = "./content/north/assets/alpine/alpine-original.svg"
+sha256 = "f6936c33c5521547007c611cd34c26bd4dd4fa7c583e2c2f958799d9d7f9944b"
+
+[current_version]
+name = "1.1.0"
+changes = "Darkened the two nearest ridges so the layers remain distinct at thumbnail size. The sky, sun and outlines are unchanged."
+download_url = "./content/north/assets/alpine/alpine.svg"
+sha256 = "9c5ec98742d8807ecbf8ede83b4a81fbae005428d6b184f78978d3256c1ebf26"

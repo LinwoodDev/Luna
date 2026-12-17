@@ -18,7 +18,7 @@ The build embeds CSS from `@linwooddev/style`, so install the CLI's JavaScript d
 ```sh
 cd example
 ../target/release/luna_cli check
-../target/release/luna_cli build
+../target/release/luna_cli build --bundle all
 ../target/release/luna_cli preview
 ```
 

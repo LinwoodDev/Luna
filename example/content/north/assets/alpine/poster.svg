@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 360">
+  <title>Alpine travel poster</title>
+  <rect width="280" height="360" fill="#fff5ca"/>
+  <g transform="translate(20 20)">
+    <rect width="240" height="240" fill="#92d4e5"/>
+    <circle cx="158" cy="80" r="44" fill="#fff5ca"/>
+    <path fill="#6193c4" d="M0 164 82 56l57 72 51-32 50 32v112H0Z"/>
+    <path fill="#415795" d="M0 114 74 168l93-57 73 60v69H0Z"/>
+    <path fill="#222d56" d="M0 204q55-59 130-29t110 0v65H0Z"/>
+  </g>
+  <g font-family="sans-serif" text-anchor="middle" fill="#222d56">
+    <text x="142" y="306" font-size="40" font-weight="bold" letter-spacing="5">ALPINE</text>
+    <text x="141" y="332" font-size="10" letter-spacing="3">THE MORNING TRAIL</text>
+  </g>
+</svg>

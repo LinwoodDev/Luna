@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <title>Bedroom floor plan drawn on graph paper</title>
+  <defs>
+    <pattern id="tile" width="60" height="60" patternUnits="userSpaceOnUse">
+      <rect width="60" height="60" fill="#f4faff"/>
+      <path stroke="#acd0ea" d="M0 12h60M0 24h60M0 36h60M0 48h60M12 0v60M24 0v60M36 0v60M48 0v60"/>
+      <path stroke="#6494bb" stroke-width="2" fill="none" d="M0 60V0h60"/>
+    </pattern>
+  </defs>
+  <rect width="240" height="240" fill="url(#tile)"/>
+  <g stroke="#203963" fill="none" stroke-width="2">
+    <path stroke-width="4" d="M36 216H24V24h96m60 0h36v192H84"/>
+    <path d="M36 216v-48a48 48 0 0 1 48 48M120 24h60"/>
+    <rect x="36" y="36" width="72" height="108" rx="3" fill="#d2ecee"/>
+    <rect x="48" y="42" width="48" height="17" rx="4" fill="white"/>
+    <path d="M36 66h72M36 74h72"/>
+    <rect x="132" y="36" width="72" height="36" fill="#ffdcaa"/>
+    <rect x="156" y="72" width="24" height="24" rx="5" fill="#ffdcaa"/>
+    <rect x="180" y="120" width="24" height="84" fill="#f9f0e2"/>
+    <path d="M180 148h24m-24 28h24"/>
+  </g>
+</svg>

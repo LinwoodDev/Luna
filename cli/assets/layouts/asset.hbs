@@ -1,47 +1,24 @@
-{{#> layouts/main.hbs title=(display asset) active_page="" }}
-<section class="row wrap align-stretch gap-md mv-lg" aria-label="Asset header">
-  <div class="card paper col gap-sm flex min-w-md">
-    <div class="row align-center gap-sm">
-      {{> components/icon.hbs image=asset.thumbnail_url title=(display asset)}}
-      <h1 class="m-none">{{display asset}}</h1>
+{{#> layouts/main.hbs title=(display asset) active_page="assets"}}
+<article class="asset-page">
+    <div class="asset-heading">
+        <section class="asset-header row align-center gap-sm" aria-label="Asset header">
+            {{> components/icon.hbs image=asset.thumbnail_url title=(display asset) key=asset.id}}
+            <div class="flex">
+                <h1 class="m-none">{{display asset}}</h1>
+                <a href="{{asset.author}}/">@{{asset.author}}</a>
+            </div>
+        </section>
+        <nav aria-label="Asset navigation" class="asset-tabs row wrap gap-xs">
+            <a class="btn" {{#if (eq activeTab 'home')}}aria-current="page"{{/if}} href="{{asset.id}}/">Overview</a>
+            {{#if asset.preview_urls}}
+            <a class="btn" {{#if (eq activeTab 'images')}}aria-current="page"{{/if}} href="{{asset.id}}/images.html">Images</a>
+            {{/if}}
+            <a class="btn" {{#if (eq activeTab 'changes')}}aria-current="page"{{/if}} href="{{asset.id}}/changes.html">Changelog</a>
+        </nav>
+        {{#if (eq activeTab "home")}}
+        <a class="btn primary" href="{{asset.id}}/download.html">Download {{asset.current_version.name}}</a>
+        {{/if}}
     </div>
-    {{#if asset.summary}}<p class="m-none">{{asset.summary}}</p>{{/if}}
-    <p class="m-none">by <a href="{{asset.author}}/">{{asset.author}}</a></p>
-    {{#if asset.categories}}
-      <div class="row gap-xs wrap align-center">
-        <span class="sr-only">Categories:</span>
-        <ul class="row wrap gap-xs align-center m-none p-none" style="list-style: none;">
-          {{#each asset.categories}}
-            <li><a class="btn secondary" href="categories/{{slug this}}.html">{{this}}</a></li>
-          {{/each}}
-        </ul>
-      </div>
-    {{/if}}
-    <nav aria-label="Asset navigation" class="mt-sm">
-      <ul class="row wrap gap-xs p-none">
-        <li><a class="btn {{#if (eq activeTab 'home')}}active{{/if}}" href="{{asset.author}}/{{asset.name}}/">Overview</a></li>
-        <li><a class="btn {{#if (eq activeTab 'changes')}}active{{/if}}" href="{{asset.author}}/{{asset.name}}/changes.html">Changes</a></li>
-      </ul>
-    </nav>
-  </div>
-  <aside class="card paper col gap-sm min-w-md">
-      <a class="btn primary {{#if (eq activeTab 'download')}}active{{/if}}" href="{{asset.author}}/{{asset.name}}/download.html">Download {{asset.current_version.name}}</a>
-    {{#if asset.license}}<span>License · {{asset.license}}</span>{{/if}}
-    {{#if (or asset.website asset.source asset.sponsor)}}
-    <ul class="col gap-xs p-none">
-      {{#if asset.website}}
-        <li><a class="btn secondary" href="{{asset.website}}" target="_blank" rel="noopener noreferrer">Website</a></li>
-      {{/if}}
-      {{#if asset.source}}
-        <li><a class="btn secondary" href="{{asset.source}}" target="_blank" rel="noopener noreferrer">Source</a></li>
-      {{/if}}
-      {{#if asset.sponsor}}
-        <li><a class="btn secondary" href="{{asset.sponsor}}" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
-      {{/if}}
-    </ul>
-    {{/if}}
-  </aside>
-</section>
-
-{{> @partial-block }}
+    {{> @partial-block }}
+</article>
 {{/layouts/main.hbs}}

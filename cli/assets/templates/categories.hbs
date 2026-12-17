@@ -2,15 +2,15 @@
 <div class="container">
     <section class="long-section">
         <h1>Categories</h1>
-        <p>Browse all {{category_count}} categories in this repository.</p>
+        <p>Choose a category to browse its assets.</p>
     </section>
     <section class="section mt-md">
-        <ul class="row wrap gap-sm p-none">
+        <ul class="category-grid gap-sm p-none">
           {{#each categories_summaries}}
-            <li class="flex min-w-md">
-              <a class="card secondary no-decoration text row align-center justify-between gap-sm w-full" href="categories/{{slug name}}.html">
-                <span>{{name}}</span>
-                <span class="category-count">{{count}} {{#if (eq count 1)}}asset{{else}}assets{{/if}}</span>
+            <li>
+              <a class="card secondary no-decoration text row align-center justify-between gap-sm" href="categories/{{slug name}}.html">
+                <strong>{{name}}</strong>
+                <span class="category-count">{{count}} {{#if (eq count 1)}}asset{{else}}assets{{/if}} <span aria-hidden="true">→</span></span>
               </a>
             </li>
           {{else}}

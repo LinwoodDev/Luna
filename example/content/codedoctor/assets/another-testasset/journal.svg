@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <title>Pocket journal with a Ripple cover and ivory label</title>
+  <defs>
+    <pattern id="waves" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="scale(.6)">
+      <rect width="48" height="48" fill="#143949"/>
+      <path stroke="#77e4c9" fill="none" stroke-width="5" d="M-12 12Q0 0 12 12T36 12T60 12M-12 36Q0 24 12 36T36 36T60 36"/>
+    </pattern>
+  </defs>
+  <rect width="320" height="320" fill="#b1d6ce"/>
+  <g transform="rotate(-8 160 160)">
+    <rect x="84" y="45" width="180" height="252" rx="10" fill="#91b5ae"/>
+    <rect x="70" y="40" width="180" height="248" rx="9" fill="#143949"/>
+    <rect x="73" y="37" width="174" height="248" rx="8" fill="#fff5ca"/>
+    <rect x="70" y="34" width="180" height="246" rx="9" fill="url(#waves)"/>
+    <path stroke="#143949" stroke-width="14" d="M76 37v242"/>
+    <rect x="104" y="79" width="108" height="68" rx="4" fill="#fff5ca"/>
+    <text x="158" y="111" text-anchor="middle" font-family="serif" font-size="17" fill="#143949">Sea notes</text>
+    <path stroke="#143949" d="M120 129h76"/>
+    <path stroke="#db6741" stroke-width="7" d="M232 34v246"/>
+  </g>
+</svg>

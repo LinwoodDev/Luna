@@ -7,7 +7,7 @@
     <section class="section mt-md">
         <ul class="col gap-sm p-none">
             {{#each authors}}
-            {{> components/item.hbs href=(concat this.name) title=(display this) description=this.description }}
+            {{> components/item.hbs href=(concat this.name "/") title=(display this) description=this.description }}
             {{else}}
             <li class="col justify-center align-center gap-sm">
                 <p class="text">No authors found.</p>

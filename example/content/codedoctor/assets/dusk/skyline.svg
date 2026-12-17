@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <title>A city skyline in the five Dusk colors</title>
+  <rect width="400" height="240" fill="#ffcb99"/>
+  <circle cx="277" cy="78" r="43" fill="#e68b80"/>
+  <path fill="#ad6585" d="M0 109h27V72h35v19h38V58h36v62h50V84h38v38h36V96h40v40h43V88h57v152H0Z"/>
+  <path fill="#775582" d="M0 132h22v18h58v-42h48v28h28V72h24v64h14v22h42v-42h40v50h40V95h49v44h35v101H0Z"/>
+  <path fill="#3d325e" d="M0 144h35v34h25v-42h54v48h60v-31h33v33h51v-40h40v47h29v-38h44v28h29v57H0Z"/>
+  <path stroke="#ffcb99" stroke-width="6" stroke-dasharray="6 7" d="M71 150h32m-32 15h20m-7 15h19m165-19h20m52 11h20m-20 15h7"/>
+</svg>

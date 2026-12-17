@@ -1,10 +1,10 @@
 {{#> layouts/main.hbs title="Assets" active_page="assets"}}
-<div class="container">
-    <section class="long-section">
-        <h1>Assets</h1>
-        <p>{{total_count}} published {{#if (eq total_count 1)}}asset{{else}}assets{{/if}}.</p>
+<div class="asset-catalog">
+    <section class="row wrap align-center justify-between gap-sm mb-md">
+        <h1 class="m-none">Assets</h1>
+        <p class="m-none">{{total_count}} published {{#if (eq total_count 1)}}asset{{else}}assets{{/if}}.</p>
     </section>
-    <section class="section mt-md">
+    <section aria-label="Asset list">
         <ul class="col gap-sm p-none">
             {{#each assets}}
             {{> components/asset.hbs }}

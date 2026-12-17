@@ -1,0 +1,21 @@
+name = "mosaic"
+display_name = "Mosaic"
+author = "codedoctor"
+id = "codedoctor/mosaic"
+summary = "Coral triangles and plum circles on an apricot background."
+description = """
+Use this tile as wrapping paper or a bold border for a poster. The square contains four rows of circles. Crop to a single row to create a repeating strip.
+
+In a vector editor, change the circle fill to recolor all sixteen dots at once.
+"""
+categories = ["Patterns"]
+license = "CC0-1.0"
+thumbnail_url = "./content/codedoctor/assets/mosaic/mosaic.svg"
+preview_urls = ["./content/codedoctor/assets/mosaic/mosaic.svg"]
+previous_versions = []
+
+[current_version]
+name = "1.0.0"
+changes = "The tile combines one diagonal split with a centered circle."
+download_url = "./content/codedoctor/assets/mosaic/mosaic.svg"
+sha256 = "81b4532a69f6dfa1090cb5b2f295fc755184942c9a4025a37f9233b99eac25c9"

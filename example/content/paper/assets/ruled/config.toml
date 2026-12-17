@@ -1,0 +1,20 @@
+name = "ruled"
+display_name = "Ruled Paper"
+author = "paper"
+id = "paper/ruled"
+summary = "Soft blue rules on warm white paper for handwriting practice."
+description = """
+Each square has ten horizontal lines with no side margins. Stack squares vertically for a longer writing page. At 80 mm wide, the distance between rules is 8 mm.
+
+For a digital notebook, lock the paper as a background layer before writing.
+"""
+categories = ["Paper"]
+license = "CC0-1.0"
+preview_urls = ["./content/paper/assets/ruled/ruled.svg"]
+previous_versions = []
+
+[current_version]
+name = "1.0.0"
+changes = "The first and last rules sit half a line from the edge so stacked pages keep even spacing."
+download_url = "./content/paper/assets/ruled/ruled.svg"
+sha256 = "075a3bdaebfb37f497bcbee49f9a631058d33ad0c84b50b475ec0229427e8888"

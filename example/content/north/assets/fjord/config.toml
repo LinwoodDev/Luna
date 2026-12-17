@@ -1,0 +1,21 @@
+name = "fjord"
+display_name = "Fjord"
+author = "north"
+id = "north/fjord"
+summary = "A cool green landscape for field notes and nature journals."
+description = """
+Place a light title on the dark foreground, or crop the upper portion for a wide banner. Keep the highest peak and the sun visible to preserve the sense of distance.
+
+The Tundra palette includes the same sky and sun colors for matching page accents.
+"""
+categories = ["Illustrations"]
+license = "CC0-1.0"
+thumbnail_url = "./content/north/assets/fjord/fjord.svg"
+preview_urls = ["./content/north/assets/fjord/fjord.svg"]
+previous_versions = []
+
+[current_version]
+name = "1.0.0"
+changes = "Uses five flat colors, with the foreground in deep blue-green."
+download_url = "./content/north/assets/fjord/fjord.svg"
+sha256 = "0e22ef3e333647ac832d486976f19d0e6cec51559ed569a4044f9d9dd4efc4e6"

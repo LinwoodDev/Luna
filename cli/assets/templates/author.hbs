@@ -14,7 +14,7 @@
                 <a class="btn secondary" href="mailto:{{author.email}}">Email author</a>
                 {{/if}}
                 {{#each author.links}}
-                <a class="btn secondary" href="{{this}}" target="_blank" rel="noopener noreferrer">Visit link</a>
+                <a class="btn secondary" href="{{this}}" target="_blank" rel="noopener noreferrer">{{this}} <span aria-hidden="true">↗</span></a>
                 {{/each}}
             </div>
         </section>

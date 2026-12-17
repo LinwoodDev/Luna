@@ -1,0 +1,21 @@
+name = "weave"
+display_name = "Weave"
+author = "paper"
+id = "paper/weave"
+summary = "A lavender ribbon pattern for notebook spines and fabric studies."
+description = """
+Two shades of purple cross a dark background to form a checked pattern. Try a narrow vertical crop for a notebook spine, or tile the full square across a larger canvas.
+
+For a finer weave, scale the entire SVG down before repeating it.
+"""
+categories = ["Patterns"]
+license = "CC0-1.0"
+thumbnail_url = "./content/paper/assets/weave/weave.svg"
+preview_urls = ["./content/paper/assets/weave/weave.svg"]
+previous_versions = []
+
+[current_version]
+name = "1.0.0"
+changes = "The square repeats a 40-unit pattern six times in each direction."
+download_url = "./content/paper/assets/weave/weave.svg"
+sha256 = "6e9033e3fd7e997654f60077d40a105b1111fc7f84d9935a09e6a2cdbcc598d6"

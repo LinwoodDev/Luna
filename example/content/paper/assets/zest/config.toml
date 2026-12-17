@@ -1,0 +1,23 @@
+name = "zest"
+display_name = "Zest"
+author = "paper"
+id = "paper/zest"
+summary = "Five citrus shades for charts, annotations and highlights."
+description = """
+Use deep green for the main outline and orange for the point you want readers to notice. Pair each chart color with a label or symbol so the meaning survives a grayscale print.
+
+**Swatches, left to right**
+
+`#15533E` `#6FA153` `#C1D569` `#F7D564` `#F58842`
+"""
+categories = ["Palettes"]
+license = "CC0-1.0"
+thumbnail_url = "./content/paper/assets/zest/zest.svg"
+preview_urls = ["./content/paper/assets/zest/zest.svg"]
+previous_versions = []
+
+[current_version]
+name = "1.0.0"
+changes = "Five equal swatches progress from leaf green through yellow to orange."
+download_url = "./content/paper/assets/zest/zest.svg"
+sha256 = "933470d53bb961751874953734c7b191471738de308ceb36ce824fe87ab5d0f5"

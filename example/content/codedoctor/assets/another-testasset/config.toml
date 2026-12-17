@@ -1,20 +1,24 @@
 name = "another-testasset"
-display_name = "Texture Pack"
+display_name = "Ripple"
 author = "codedoctor"
 id = "codedoctor/another-testasset"
-categories = ["texture-pack"]
-summary = "A compact texture pack example for Luna consumers"
-description = "This asset demonstrates a second compatible pack with a local download path and checksum."
-source = "https://github.com/CodeDoctorDE"
-website = "https://example.com/testasset"
+summary = "Mint waves on deep blue for covers, endpapers and borders."
+description = """
+Use the full square as a notebook cover, or crop a strip for a page divider. The waves meet at the edges, so you can place copies side by side.
 
+To make the waves heavier, increase the stroke width inside the SVG pattern. The pocket journal preview shows one way to add a label.
+"""
+categories = ["Patterns"]
+license = "CC0-1.0"
+thumbnail_url = "./content/codedoctor/assets/another-testasset/another-testasset.svg"
+preview_urls = [
+  "./content/codedoctor/assets/another-testasset/another-testasset.svg",
+  "./content/codedoctor/assets/another-testasset/journal.svg",
+]
 previous_versions = []
 
 [current_version]
-name = "1.0"
-changes = "Initial texture pack release"
-download_url = "/favicon.ico"
-sha256 = "bd3166d15db9bf183cb85087883019d2de69082db5ea9908531dbd3c227c9821"
-
-[links]
-TestLink = "https://example.com/testlink"
+name = "1.0.0"
+changes = "Includes a 48-unit repeating tile with two rows of waves."
+download_url = "./content/codedoctor/assets/another-testasset/another-testasset.svg"
+sha256 = "3c296b0e13667d2732642b9a2b19aad37cf14f709d72691549cba7477ce3b348"

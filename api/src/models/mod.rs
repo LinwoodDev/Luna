@@ -42,6 +42,10 @@ impl Named for RepositoryData {
 
 #[derive(Debug, Serialize, Deserialize, JsonSchema, Clone, Default)]
 pub struct RepositoryInfo {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub logo_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub accent_color: Option<String>,
     pub name: String,
     pub summary: Option<String>,
     pub description: Option<String>,

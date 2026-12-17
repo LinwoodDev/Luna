@@ -18,4 +18,4 @@ title: "Build your own"
 
 5. The executable is `target/release/luna_cli` (`luna_cli.exe` on Windows). Run it with `--help` to see the available commands.
 
-To try it, enter `example/` and run `../target/release/luna_cli check`, followed by `../target/release/luna_cli build` and `../target/release/luna_cli preview`.
+To try it, enter `example/` and run `../target/release/luna_cli check`, followed by `../target/release/luna_cli build --bundle all` and `../target/release/luna_cli preview`.

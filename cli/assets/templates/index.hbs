@@ -1,44 +1,41 @@
 {{#> layouts/main.hbs title="Home" active_page="home"}}
-<section class="long-section library-intro">
+<section class="library-intro">
     <h1 class="title">{{info.name}}</h1>
     {{#if info.summary}}<p class="subtitle">{{info.summary}}</p>{{/if}}
-    {{> components/search.hbs }}
+    {{#if (or assets author_count)}}{{> components/search.hbs }}{{/if}}
 </section>
 {{#if assets}}
 <section class="library-section">
-    <h2 class="section-title pb-md">Assets</h2>
+    <div class="row wrap gap-xs align-center justify-between mb-sm">
+        <h2 class="m-none">Assets</h2>
+        {{#if (gt asset_count (len assets))}}
+        <a class="btn secondary" href="assets.html">View catalog →</a>
+        {{/if}}
+    </div>
     <ul class="asset-grid">
         {{#each assets}}
         <li>
             <a class="card secondary h-full no-decoration asset-tile" href="{{author}}/{{name}}/">
-                {{> components/icon.hbs image=thumbnail_url title=(display this)}}
+                {{> components/icon.hbs image=thumbnail_url title=(display this) key=id}}
                 <strong>{{display this}}</strong>
                 <small>@{{author}}</small>
             </a>
         </li>
         {{/each}}
     </ul>
-    {{#if (gt asset_count (len assets))}}
-    <div class="row justify-center mt-md">
-        <a class="btn secondary" href="assets.html">View all {{asset_count}} assets →</a>
-    </div>
-    {{/if}}
+</section>
+{{else}}
+<section class="card paper text-center">
+    <h2 class="m-none">No assets yet</h2>
+    <p class="m-none">The first published assets will appear here.</p>
 </section>
 {{/if}}
-<section class="library-section">
-    <h2 class="section-title pb-md">Browse</h2>
-    <nav class="browse-links" aria-label="Browse library">
-        <a class="btn secondary" href="authors.html">Authors ({{author_count}})</a>
-        <a class="btn secondary" href="categories.html">Categories ({{category_count}})</a>
-    </nav>
-    {{#if categories}}
-    <ul class="row wrap justify-center gap-xs p-none mt-sm">
-        {{#each categories}}
-        <li><a class="btn" href="categories/{{slug this}}.html">{{this}}</a></li>
-        {{/each}}
-    </ul>
-    {{/if}}
-</section>
+{{#if (or categories author_count)}}
+<nav class="library-section browse-links" aria-label="Browse library">
+    {{#if author_count}}<a class="btn secondary" href="authors.html">Authors ({{author_count}}) →</a>{{/if}}
+    {{#if categories}}<a class="btn secondary" href="categories.html">Categories ({{category_count}}) →</a>{{/if}}
+</nav>
+{{/if}}
 {{#if info.description}}
 <section class="library-section container-md">
     <h2 class="section-title pb-md">About this registry</h2>

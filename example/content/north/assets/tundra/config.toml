@@ -1,0 +1,22 @@
+name = "tundra"
+display_name = "Tundra"
+author = "north"
+id = "north/tundra"
+summary = "Cool greens and pale cream for maps, legends and outdoor sketches."
+description = """
+Use the darkest green for contour lines and the two middle shades to distinguish forest from water. The pale cream makes a quiet background for labels.
+
+**Swatches, left to right**
+
+`#173F47` `#246368` `#42978E` `#9CDEC5` `#F7FAC5`
+"""
+categories = ["Palettes"]
+license = "CC0-1.0"
+preview_urls = ["./content/north/assets/tundra/tundra.svg"]
+previous_versions = []
+
+[current_version]
+name = "1.0.0"
+changes = "Includes five solid fills that can be copied into a drawing or sampled with an eyedropper."
+download_url = "./content/north/assets/tundra/tundra.svg"
+sha256 = "6a7579b423196d0df2c9f11065f7df4817ca8e4b32b626483135b6d648855ce7"

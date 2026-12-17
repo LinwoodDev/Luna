@@ -56,7 +56,12 @@ struct Templates;
 #[folder = "assets/public"]
 struct Public;
 
-const ASSET_PAGES: [&str; 2] = ["index", "changes"];
+#[derive(RustEmbed)]
+#[folder = "node_modules/@fontsource-variable/inter"]
+#[include = "index.css"]
+#[include = "files/*-wght-normal.woff2"]
+#[include = "LICENSE"]
+struct Inter;
 
 fn build_engine() -> Result<HandlebarsTemplateEngine<'static>, DocsError> {
     let mut engine = HandlebarsTemplateEngine::new();
@@ -92,6 +97,9 @@ fn build_engine() -> Result<HandlebarsTemplateEngine<'static>, DocsError> {
     engine
         .registry()
         .register_helper("initial", Box::new(initial));
+    // Use the same ID-based hue as search.js, including for non-ASCII names.
+    handlebars_helper!(hue: |id: str| id.bytes().fold(0u32, |h, byte| (31*h + u32::from(byte)) % 360));
+    engine.registry().register_helper("hue", Box::new(hue));
     // slug helper for building category URLs
     handlebars_helper!(slug: |s: str| {
         slugify(s)
@@ -178,6 +186,10 @@ fn bundle_assets(
     output: &Path,
     strategy: &BundleStrategy,
 ) -> Result<(), DocsError> {
+    if let Some(url) = &data.info.logo_url {
+        let path = format!("assets/images/logo.{}", get_extension(url));
+        data.info.logo_url = Some(download_asset(url, output, &path, None)?);
+    }
     // Bundle Authors
     for author in &mut data.authors {
         if let Some(url) = &author.avatar_url {
@@ -233,18 +245,11 @@ fn download_asset(
 ) -> Result<String, DocsError> {
     let target_path = output_root.join(rel_path);
 
-    if target_path.exists() {
-        if let Some(expected) = expected_sha256 {
-            if calculate_sha256(&target_path)
-                .is_ok_and(|actual| actual.eq_ignore_ascii_case(expected))
-            {
-                return Ok(format!("./{rel_path}"));
-            }
-        } else {
-            // For images without explicit checksums, we assume they are correct if they exist
-            // This could be improved with ETags or Last-Modified if needed
-            return Ok(format!("./{rel_path}"));
-        }
+    if let Some(expected) = expected_sha256
+        && target_path.exists()
+        && calculate_sha256(&target_path).is_ok_and(|actual| actual.eq_ignore_ascii_case(expected))
+    {
+        return Ok(format!("./{rel_path}"));
     }
 
     if let Some(parent) = target_path.parent() {
@@ -419,13 +424,29 @@ pub fn generate_docs(
     let mut engine = build_engine()?;
     register_custom_templates(&mut engine, custom_root.as_deref())?;
 
+    #[derive(serde::Serialize)]
+    struct PageContext<'a> {
+        #[serde(flatten)]
+        data: &'a Value,
+        route_path: &'a str,
+    }
+
     let add_route = |router: &mut LunaRouter,
                      path: &str,
                      template: &str,
                      context: &Value|
      -> Result<(), DocsError> {
+        let route_path = match path {
+            "index.html" => "./",
+            _ if path.ends_with("/index.html") => path.trim_end_matches("index.html"),
+            _ => path,
+        };
+        let page = PageContext {
+            data: context,
+            route_path,
+        };
         router
-            .add_context_route(path, &engine, template, context)
+            .add_context_route(path, &engine, template, &page)
             .map_err(|e| DocsError::Render(path.to_string(), e))
     };
     router.add_simple_route("index.json", data.to_index()?);
@@ -601,7 +622,12 @@ pub fn generate_docs(
         let mut asset_context = base_context.clone();
         asset_context.insert("asset".to_string(), json!(asset));
         let context = &Value::Object(asset_context);
-        for page in ASSET_PAGES {
+        let images = asset
+            .preview_urls
+            .as_ref()
+            .filter(|urls| !urls.is_empty())
+            .map(|_| "images");
+        for page in ["index", "changes"].into_iter().chain(images) {
             add_route(
                 &mut router,
                 &format!("{}/{}/{}.html", asset.author, asset.name, page),
@@ -641,6 +667,11 @@ pub fn generate_docs(
 }
 
 fn copy_public(output: &str, custom_root: Option<&Path>) -> Result<(), DocsError> {
+    for file in Inter::iter() {
+        let path = Path::new(output).join("fonts").join(file.as_ref());
+        fs::create_dir_all(path.parent().unwrap())?;
+        fs::write(path, Inter::get(&file).unwrap().data)?;
+    }
     for file in Public::iter() {
         let path = file.as_ref();
         let content = Public::get(path).unwrap();

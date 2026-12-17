@@ -1,8 +1,8 @@
-FROM node:26.10.0-alpine AS node
+FROM node:26.15.1-alpine AS node
 
 # Use the latest published Rust image; rustup installs the pinned workspace
 # toolchain because the newest compiler may precede its Docker image release.
-FROM rust:1.98.1-alpine AS builder
+FROM rust:1.100.1-alpine AS builder
 WORKDIR /usr/src/luna
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm

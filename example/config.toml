@@ -1,26 +1,16 @@
-name="Linwood Pack Registry"
-summary="Example Luna registry for app-ready asset packs"
-description="""
-This repository shows how Luna can publish a static asset registry from TOML files.
-Apps can consume the generated `index.json` directly, while users can browse the generated docs site.
+name = "Linwood Library"
+summary = "Explore editable SVG illustrations, repeating patterns, color palettes and printable paper."
+description = """
+Start a travel journal with **Alpine** on the cover and **Dot Paper** inside. For a different mood, sample the five colors in **Dusk** and recolor the mountains in your vector editor.
 
-## Features
-
-- Versioned asset metadata
-- Compatibility hints for consuming apps
-- Checksums for downloadable packs
-- Static JSON and optional documentation output
-
-## Quick Start
-
-Run `luna build` in this directory, then open `output/docs/index.html` or serve it with `luna preview`.
-
+Each download is a single SVG. Open it in your browser to print it, or edit the shapes and colors in Inkscape. The examples are available under CC0.
 """
-categories=["texture-pack", "template"]
+accent_color = "#75e6b2"
+categories = ["Illustrations", "Paper", "Patterns", "Palettes"]
+
 imprint="https://linwood.dev/imprint"
 privacy="https://linwood.dev/privacy"
 [links]
-GitHub="https://github.com/LinwoodDev"
 Bluesky="https://bsky.app/profile/linwood.dev"
 Mastodon="https://floss.social/@linwood"
 Matrix="https://go.linwood.dev/matrix"

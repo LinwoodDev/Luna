@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <pattern id="tile" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#fff9ec"/>
+      <g stroke="#9eb5cf" fill="none"><path d="M0 12h24"/></g>
+    </pattern>
+  </defs>
+  <rect width="240" height="240" fill="url(#tile)"/>
+</svg>

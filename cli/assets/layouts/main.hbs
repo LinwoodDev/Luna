@@ -1,20 +1,22 @@
 {{#> layouts/base.hbs}}
-{{#*inline "title"}}{{title}} | {{info.name}}{{/inline}}
+{{#*inline "title"}}{{#if tabTitle}}{{tabTitle}} · {{/if}}{{title}} | {{info.name}}{{/inline}}
 <div class="container-lg">
     <header class="navbar">
         <a href="./" class="navbar-title" aria-label="{{info.name}} home · Luna">
-            <img src="logo.svg" width="32" height="32" alt="">
+            <img src="{{#if info.logo_url}}{{info.logo_url}}{{else}}logo.svg{{/if}}" width="32" height="32" alt="">
             <span class="library-name">{{info.name}}</span>
-            <span class="library-home">Luna</span>
+            <span class="library-home">{{#if info.logo_url}}Home{{else}}Luna{{/if}}</span>
         </a>
         <nav class="navbar-items wrap" aria-label="Main navigation">
-            <a class="btn secondary {{#if (eq active_page 'assets')}}active{{/if}}" {{#if (eq active_page 'assets')}}aria-current="page"{{/if}} href="assets.html">Assets</a>
+            <a class="btn secondary {{#if (eq active_page 'assets')}}active{{/if}}" {{#if (eq active_page 'assets')}}aria-current="page"{{/if}} href="assets.html">Catalog</a>
             <a class="btn secondary {{#if (eq active_page 'search')}}active{{/if}}" {{#if (eq active_page 'search')}}aria-current="page"{{/if}} href="search.html">Search</a>
             {{#each info.navbar_links}}
             <a class="btn secondary desktop-link" href="{{this}}" target="_blank" rel="noopener noreferrer">{{@key}}</a>
             {{/each}}
         </nav>
     </header>
-    {{> @partial-block }}
+    <div id="content" tabindex="-1">
+        {{> @partial-block }}
+    </div>
 </div>
 {{/layouts/base.hbs}}

@@ -242,4 +242,80 @@ fn mixed_thumbnails_and_dates_are_available_in_static_html_and_json() {
     let html = fs::read_to_string(site.join("example/hello/index.html")).unwrap();
     assert!(html.contains("<time>2026-01-03</time>"));
     assert!(html.contains("Preview 1 of Hello, Luna!"));
+    assert!(html.contains(r#"type="module" src="navigation.js""#));
+    for script in ["navigation.js", "search.js", "download.js"] {
+        assert!(site.join(script).is_file());
+    }
+    assert!(html.contains(r#"href="example/hello/images.html""#));
+    let gallery = fs::read_to_string(site.join("example/hello/images.html")).unwrap();
+    assert!(gallery.contains(r#"href="example/hello/images.html#content""#));
+    assert!(gallery.contains(r#"aria-current="page" href="example/hello/images.html""#));
+    let preview = &data.assets[0].preview_urls.as_ref().unwrap()[0];
+    assert!(site.join(preview).is_file());
+    assert!(gallery.contains(&format!(r#"href="{preview}""#)));
+    let plain = fs::read_to_string(site.join("example/plain/index.html")).unwrap();
+    assert!(!plain.contains("images.html"));
+    assert!(!site.join("example/plain/images.html").exists());
+}
+
+#[test]
+fn empty_library_bundles_fonts_and_optional_branding() {
+    let registry = Registry::new();
+    fs::create_dir(registry.file("content")).unwrap();
+    let config = registry.file("config.toml");
+    fs::write(&config, "name = 'Library'\naccent_color = 'not-a-color'").unwrap();
+    let output = registry.run(&["check"]);
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("accent_color"));
+
+    fs::write(
+        &config,
+        "name = 'Library'\naccent_color = '#75e6b2'\nlogo_url = './mark.svg'",
+    )
+    .unwrap();
+    fs::write(
+        registry.file("mark.svg"),
+        "<svg xmlns='http://www.w3.org/2000/svg'/>",
+    )
+    .unwrap();
+    registry.ok(&["build", "--bundle", "all", "--base-path", "/library/"]);
+    let site = registry.file("output/docs");
+    let html = fs::read_to_string(site.join("index.html")).unwrap();
+    assert!(html.contains("No assets yet"));
+    assert!(html.contains("--ls-primary: #75e6b2"));
+    assert!(html.contains("src=\"./assets/images/logo.svg\""));
+    assert!(site.join("assets/images/logo.svg").is_file());
+    assert!(site.join("fonts/LICENSE").is_file());
+    let css = fs::read_to_string(site.join("fonts/index.css")).unwrap();
+    assert!(css.contains("Inter Variable"));
+    for url in css.split("url(").skip(1) {
+        let path = url.split_once(')').unwrap().0;
+        assert!(site.join("fonts").join(path).is_file(), "{path}");
+    }
+}
+
+#[test]
+fn changelog_links_each_release_once() {
+    let registry = Registry::new();
+    registry.ok(&["init"]);
+    let config = registry.file("content/example/assets/hello/config.toml");
+    let source = fs::read_to_string(&config).unwrap();
+    let mut asset: toml::Value = toml::from_str(&source).unwrap();
+    let mut old = asset["current_version"].clone();
+    old["name"] = "0.9.0".into();
+    old["changes"] = "First beta".into();
+    asset["previous_versions"] = toml::Value::Array(vec![old]);
+    fs::write(config, toml::to_string(&asset).unwrap()).unwrap();
+
+    registry.ok(&["build", "--bundle", "all"]);
+    let site = registry.file("output/docs");
+    let html = fs::read_to_string(site.join("example/hello/changes.html")).unwrap();
+    assert_eq!(html.matches("aria-label=\"Download ").count(), 2);
+    assert!(!html.contains("href=\"example/hello/download.html\""));
+    assert!(html.contains("First beta"));
+    for version in ["1.0.0", "0.9.0"] {
+        let path = format!("example/hello/download/{version}.html");
+        assert!(html.contains(&format!("href=\"{path}\"")));
+        assert!(site.join(path).is_file());
+    }
 }

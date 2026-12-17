@@ -1,0 +1,11 @@
+<li class="card paper gap-sm">
+    <div class="row wrap align-center justify-between gap-xs">
+        <div class="row wrap align-center gap-sm">
+            <h2 class="m-none">{{version.name}}</h2>
+            {{#if latest}}<small class="latest-release">Latest</small>{{/if}}
+            {{#if version.published}}<time>{{version.published}}</time>{{/if}}
+        </div>
+        <a class="btn {{#if latest}}primary{{else}}secondary{{/if}}" href="{{asset_id}}/download/{{version.name}}.html" aria-label="Download {{version.name}}">Download</a>
+    </div>
+    {{#if version.changes}}<div class="asset-markdown">{{{md version.changes}}}</div>{{/if}}
+</li>

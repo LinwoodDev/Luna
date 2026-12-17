@@ -54,12 +54,12 @@ cargo build --workspace --all-features --locked
 
 ### Preview a library
 
-Rebuild the CLI after changing templates or styles. The example uses illustrative external downloads, so preview it with bundling disabled.
+Rebuild the CLI after changing templates or styles. The example includes local SVG files. Bundle them to test previews and verified downloads offline.
 
 ```sh
 cd example
 ../target/debug/luna_cli check
-../target/debug/luna_cli build --bundle none
+../target/debug/luna_cli build --bundle all
 ../target/debug/luna_cli preview
 ```
 

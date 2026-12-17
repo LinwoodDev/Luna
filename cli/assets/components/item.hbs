@@ -1,6 +1,6 @@
-<li class="card paper" {{#if id}}id="{{id}}"{{/if}} {{#if style}}style="{{style}}"{{/if}}>
-    <a class="search-link no-decoration text row align-center gap-sm w-full" href="{{href}}">
-        {{#if detail}}{{> components/icon.hbs image=image title=title}}{{/if}}
+<li class="catalog-item" {{#if id}}id="{{id}}"{{/if}} {{#if style}}style="{{style}}"{{/if}}>
+    <a class="card paper search-link no-decoration text row align-center gap-sm w-full" href="{{href}}">
+        {{#if detail}}{{> components/icon.hbs image=image title=title key=key}}{{/if}}
         <div class="col gap-xs flex">
             <span class="h4 bold search-title">{{title}}</span>
             {{#if detail}}<small>{{detail}}</small>{{/if}}

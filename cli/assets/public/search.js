@@ -1,4 +1,3 @@
-(() => {
 /**
  * Fetch with Cache API + conditional GET, but
  * fall back to a plain fetch() if anything blows up.
@@ -51,88 +50,22 @@ function renderCategories(allCategories, included, excluded, onUpdate) {
   const container = document.getElementById("search-categories");
   if (!container) return;
 
-  container.innerHTML = "";
-  allCategories.forEach((cat) => {
-    const row = document.createElement("div");
-    row.className = "row align-center gap-xs";
-
-    const name = document.createElement("span");
-    name.textContent = cat;
-    name.className = "flex";
-
-    const includeBtn = document.createElement("button");
-    includeBtn.type = "button";
-    includeBtn.className = "btn secondary";
-    includeBtn.textContent = "Include";
-    includeBtn.title = `Include ${cat}`;
-    includeBtn.setAttribute("aria-label", `Include ${cat}`);
-
-    const excludeBtn = document.createElement("button");
-    excludeBtn.type = "button";
-    excludeBtn.className = "btn secondary";
-    excludeBtn.textContent = "Exclude";
-    excludeBtn.title = `Exclude ${cat}`;
-    excludeBtn.setAttribute("aria-label", `Exclude ${cat}`);
-
-    const includeInput = document.createElement("input");
-    includeInput.type = "hidden";
-    includeInput.name = "include_category";
-    includeInput.value = cat;
-    includeInput.disabled = !included.includes(cat);
-
-    const excludeInput = document.createElement("input");
-    excludeInput.type = "hidden";
-    excludeInput.name = "exclude_category";
-    excludeInput.value = cat;
-    excludeInput.disabled = !excluded.includes(cat);
-
-    const updateState = () => {
-      if (!includeInput.disabled) {
-        includeBtn.classList.add("active");
-      } else {
-        includeBtn.classList.remove("active");
-      }
-      includeBtn.setAttribute("aria-pressed", String(!includeInput.disabled));
-
-      if (!excludeInput.disabled) {
-        excludeBtn.classList.add("active");
-      } else {
-        excludeBtn.classList.remove("active");
-      }
-      excludeBtn.setAttribute("aria-pressed", String(!excludeInput.disabled));
-    };
-
-    updateState();
-
-    includeBtn.onclick = () => {
-      if (includeInput.disabled) {
-        includeInput.disabled = false;
-        excludeInput.disabled = true;
-      } else {
-        includeInput.disabled = true;
-      }
-      updateState();
-      if (onUpdate) onUpdate();
-    };
-
-    excludeBtn.onclick = () => {
-      if (excludeInput.disabled) {
-        excludeInput.disabled = false;
-        includeInput.disabled = true;
-      } else {
-        excludeInput.disabled = true;
-      }
-      updateState();
-      if (onUpdate) onUpdate();
-    };
-
-    row.appendChild(name);
-    row.appendChild(includeBtn);
-    row.appendChild(excludeBtn);
-    row.appendChild(includeInput);
-    row.appendChild(excludeInput);
-    container.appendChild(row);
-  });
+  container.replaceChildren();
+  for (const category of allCategories) {
+    const row = document.createElement("label");
+    row.className = "row align-center justify-between gap-sm";
+    row.textContent = category;
+    const select = document.createElement("select");
+    select.dataset.category = category;
+    select.add(new Option("Any", ""));
+    select.add(new Option("Include", "include"));
+    select.add(new Option("Exclude", "exclude"));
+    select.value = excluded.includes(category) ? "exclude"
+      : included.includes(category) ? "include" : "";
+    select.addEventListener("change", onUpdate);
+    row.append(select);
+    container.append(row);
+  }
 
   const filtersEl = document.getElementById("search-filters");
   if (filtersEl) {
@@ -161,7 +94,8 @@ function populateResult(node, href, title, description) {
   return true;
 }
 
-async function initSearch() {
+export async function initSearch() {
+  const searchPath = location.pathname;
   const params = new URLSearchParams(window.location.search);
   const resultsSection = document.getElementById("search-results");
   const statusEl = document.getElementById("search-status");
@@ -191,6 +125,10 @@ async function initSearch() {
 
   if (searchInput) {
     searchInput.value = params.get("q") || "";
+    searchInput.form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      performSearch();
+    });
     searchInput.addEventListener("input", scheduleSearch);
   }
   const searchAuthors = document.getElementById("search-authors");
@@ -204,10 +142,11 @@ async function initSearch() {
     searchAssets.addEventListener("change", performSearch);
   }
 
-  let assetsData = [];
+  let assetsData;
   let authorsData = [];
 
   function performSearch() {
+    if (!assetsData || !searchInput.isConnected || location.pathname !== searchPath) return;
     const query = document
       .getElementById("search-input")
       .value.trim()
@@ -215,12 +154,16 @@ async function initSearch() {
     const includeAssets = document.getElementById("search-assets").checked;
     const includeAuthors = document.getElementById("search-authors").checked;
 
-    const includedCategories = Array.from(
-      document.querySelectorAll('input[name="include_category"]:not(:disabled)')
-    ).map((el) => el.value);
-    const excludedCategories = Array.from(
-      document.querySelectorAll('input[name="exclude_category"]:not(:disabled)')
-    ).map((el) => el.value);
+    const includedCategories = [];
+    const excludedCategories = [];
+    for (const select of document.querySelectorAll("#search-categories select")) {
+      if (select.value === "include") includedCategories.push(select.dataset.category);
+      if (select.value === "exclude") excludedCategories.push(select.dataset.category);
+    }
+
+    const filterLabel = document.getElementById("search-filters")?.closest("details")?.querySelector("summary");
+    const count = includedCategories.length + excludedCategories.length;
+    if (filterLabel) filterLabel.textContent = count ? `Category filters (${count})` : "Category filters";
 
     // Update URL
     const url = new URL(window.location);
@@ -238,7 +181,10 @@ async function initSearch() {
     excludedCategories.forEach((c) =>
       url.searchParams.append("exclude_category", c)
     );
-    window.history.replaceState({}, "", url);
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
+    // Relative fragments normally resolve against the library's <base> URL.
+    const skip = document.querySelector(".skip-link");
+    if (skip) skip.href = url.pathname + url.search + "#content";
 
     if (emptySection) emptySection.hidden = true;
     resultsSection.hidden = false;
@@ -264,7 +210,9 @@ async function initSearch() {
       return hay.includes(query);
     });
 
+    const matchingAuthors = new Set(assetMatches.map((item) => item.author));
     const authorMatches = authorsData.filter((author) => {
+      if (count && !matchingAuthors.has(author.name)) return false;
       if (!query) return true;
       return [author.name, author.display_name || "", author.description || ""]
         .join(" ")
@@ -307,6 +255,8 @@ async function initSearch() {
             icon.src = item.thumbnail_url;
           } else {
             icon.classList.add("asset-initial");
+            const hue = new TextEncoder().encode(item.id).reduce((h, byte) => (31 * h + byte) % 360, 0);
+            icon.style.setProperty("--hue", hue);
             icon.setAttribute("aria-hidden", "true");
             icon.textContent = Array.from((item.display_name || item.name).trim())[0] || "?";
           }
@@ -327,7 +277,7 @@ async function initSearch() {
         node.style.display = "";
         if (populateResult(
           node,
-          encodeURIComponent(author.name),
+          encodeURIComponent(author.name) + "/",
           author.display_name || author.name,
           author.description || `@${author.name}`,
         )) {
@@ -345,7 +295,9 @@ async function initSearch() {
         const h3 = emptySection.querySelector('h3');
         if (h3) h3.textContent = 'No results found';
         const p = emptySection.querySelector('p');
-        if (p) p.textContent = 'Try different keywords or filters.';
+        if (p) p.textContent = !includeAssets && !includeAuthors
+          ? "Select Assets or Authors to see results."
+          : "Try different keywords or reset the filters.";
       }
     } else {
       const resultCount =
@@ -360,6 +312,7 @@ async function initSearch() {
     const res = await fetchCached("index.json");
     if (!res.ok) throw new Error(`The registry returned HTTP ${res.status}.`);
     const data = await res.json();
+    if (!searchInput.isConnected) return;
     assetsData = data.assets || [];
     authorsData = data.authors || [];
 
@@ -389,10 +342,3 @@ async function initSearch() {
     statusEl.textContent = "The registry could not be loaded. Please try again.";
   }
 }
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initSearch);
-} else {
-  initSearch();
-}
-})();

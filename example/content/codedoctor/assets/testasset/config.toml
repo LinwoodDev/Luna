@@ -1,51 +1,18 @@
 name = "testasset"
-display_name = "Note Components"
+display_name = "Dot Paper"
 author = "codedoctor"
 id = "codedoctor/testasset"
-categories = ["template"]
-summary = "A UI component and style pack for note-taking apps featuring headings, paragraphs, graphs, and callouts"
+summary = "An ivory dot grid for hand lettering, diagrams and quick sketches."
 description = """
-
-This pack provides a collection of reusable components and styles tailored for note-taking applications.
-
-## Includes
-
-- Heading and paragraph styles for clear typography
-- Graph components for data visualization
-- List and card components for organizing content
-- Callout and highlight styles for emphasis
-
-Easily integrate these elements to build rich and consistent note interfaces.
+The dots help line up letters while leaving open space for curves. Print the square at **80 mm wide** to put 5 mm between neighboring dots. Turn off automatic scaling in the print dialog to preserve that spacing.
 """
-
-sponsor = "https://nonsense.example.com"
-source = "https://nonsense.example.com"
-website = "https://nonsense.example.com"
-
-[[previous_versions]]
-name = "2.0"
-changes = "Massively nonsensical upgrade"
-download_url = "https://nonsense.example.com/v2.0/download"
-sha256 = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
-
-[[previous_versions]]
-name = "1.5"
-changes = "Added additional layers of absurdity"
-download_url = "https://nonsense.example.com/v1.5/download"
-sha256 = "cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe"
-
-[[previous_versions]]
-name = "1.0"
-changes = "Initial nonsense release"
-download_url = "https://nonsense.example.com/v1.0/download"
-sha256 = "abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd"
+categories = ["Paper"]
+license = "CC0-1.0"
+preview_urls = ["./content/codedoctor/assets/testasset/testasset.svg"]
+previous_versions = []
 
 [current_version]
-name = "3.0"
-changes = "Adds refreshed note components and app compatibility metadata"
-download_url = "https://example.com/codedoctor/testasset/3.0/download.zip"
-sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-
-[links]
-Homepage = "https://example.com/testasset"
-Issues = "https://example.com/testasset/issues"
+name = "1.0.0"
+changes = "The sheet has 16 rows and 16 columns of evenly spaced dots."
+download_url = "./content/codedoctor/assets/testasset/testasset.svg"
+sha256 = "b5bc4089ace0856ea27917640213c781065aba46926dfbcab5b54e50eca6586f"

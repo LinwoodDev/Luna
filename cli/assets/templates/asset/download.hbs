@@ -1,7 +1,9 @@
-{{#> layouts/asset.hbs activeTab="download"}}
+{{#> layouts/asset.hbs activeTab="download" tabTitle="Download"}}
 <section class="card paper max-w-xl mh-auto mb-xl">
   <h2 class="m-none">Download {{version.name}}</h2>
-  <p>The file is checked locally against the published SHA-256 hash before it is saved.</p>
+  {{#if asset.license}}<span>License · {{asset.license}}</span>{{/if}}
+  {{#if version.published}}<time>{{version.published}}</time>{{/if}}
+  <p class="m-none">Your browser checks the file against its SHA-256 hash before saving.</p>
   <div class="checksum-row">
     <span>SHA-256</span>
     <code>{{version.sha256}}</code>
@@ -20,5 +22,4 @@
   <div>{{{md version.changes}}}</div>
 </section>
 
-<script src="download.js"></script>
 {{/layouts/asset.hbs}}

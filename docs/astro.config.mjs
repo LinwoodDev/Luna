@@ -3,7 +3,7 @@ import starlight from "@astrojs/starlight";
 import react from "@astrojs/react";
 import linwoodStarlight from "@linwooddev/starlight-style";
 import { satteri } from "@astrojs/markdown-satteri";
-import AstroPWA from "@vite-pwa/astro";
+import { AstroPWAIntegration } from "@vite-pwa/astro";
 import manifest from "./webmanifest.json";
 
 // https://astro.build/config
@@ -91,8 +91,9 @@ export default defineConfig({
         },
       ],
     }),
-    AstroPWA({
-      workbox: {
+    AstroPWAIntegration({
+      includeManifestIcons: false,
+      generateSW: {
         skipWaiting: true,
         clientsClaim: true,
         navigateFallback: "/404",

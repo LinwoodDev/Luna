@@ -12,23 +12,29 @@
     <title>{{> title}}</title>
     <base href="{{root}}" />
 
+    <script type="module" src="navigation.js"></script>
     <link rel="alternate" type="application/json" title="Registry index" href="index.json" />
+    <link rel="icon" href="{{#if info.logo_url}}{{info.logo_url}}{{else}}logo.svg{{/if}}" />
+    <link rel="stylesheet" href="fonts/index.css" />
     <link rel="stylesheet" href="main.css" />
     <link rel="stylesheet" href="style.css" />
+    {{#if info.accent_color}}
+    <style>:root { --ls-primary: {{info.accent_color}}; --ls-primary-light: var(--ls-primary); }</style>
+    {{/if}}
     <link rel="stylesheet" href="custom.css" />
 
 </head>
 
 <body>
-    <a href="#content" class="skip-link">Skip to content</a>
-    <main id="content">
+    <a href="{{route_path}}#content" class="skip-link">Skip to content</a>
+    <main>
         {{> @partial-block }}
     </main>
     <footer class="container-lg text-center">
         <nav class="row wrap justify-center gap-xs" aria-label="Library navigation">
-            <a href="authors.html" class="btn browse-link">Authors</a>
-            <a href="categories.html" class="btn browse-link">Categories</a>
-            <a href="index.json" class="btn" download="index.json">JSON index</a>
+            <a href="authors.html" class="btn browse-link">Browse authors</a>
+            <a href="categories.html" class="btn browse-link">Browse categories</a>
+            <a href="index.json" class="btn" download="index.json">Download JSON index</a>
         </nav>
         <nav class="row wrap justify-center gap-xs" aria-label="Footer navigation">
             {{#each info.navbar_links}}
@@ -46,79 +52,6 @@
         </nav>
         <p>Powered by Luna {{luna.version}}</p>
     </footer>
-    <script>
-        (() => {
-            const content = document.getElementById("content");
-
-            async function loadPage(url) {
-                const response = await fetch(url, {
-                    headers: { "X-Requested-With": "fetch" },
-                });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-                const html = await response.text();
-                const page = new DOMParser().parseFromString(html, "text/html");
-                const nextContent = page.getElementById("content");
-                if (!nextContent) throw new Error("Page content is missing");
-
-                return { html: nextContent.innerHTML, title: page.title };
-            }
-
-            function activateScripts() {
-                content.querySelectorAll("script").forEach((script) => {
-                    const replacement = document.createElement("script");
-                    for (const attribute of script.attributes) {
-                        replacement.setAttribute(attribute.name, attribute.value);
-                    }
-                    replacement.textContent = script.textContent;
-                    script.replaceWith(replacement);
-                });
-            }
-
-            async function navigate(url, push = false) {
-                try {
-                    const page = await loadPage(url);
-                    if (push) history.pushState(null, "", url);
-                    const update = () => {
-                        content.innerHTML = page.html;
-                        document.title = page.title;
-                        activateScripts();
-                    };
-
-                    if (document.startViewTransition) {
-                        await document.startViewTransition(update).finished;
-                    } else {
-                        update();
-                    }
-
-                    if (push) window.scrollTo({ top: 0, behavior: "instant" });
-                    content.setAttribute("tabindex", "-1");
-                    content.focus({ preventScroll: true });
-                } catch (error) {
-                    console.error("Client-side navigation failed; reloading the page.", error);
-                    window.location.assign(url);
-                }
-            }
-
-            document.addEventListener("click", (event) => {
-                if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-                const link = event.target.closest?.("a[href]");
-                if (!link || link.target || link.hasAttribute("download")) return;
-
-                const href = link.getAttribute("href");
-                if (!href || href.startsWith("#") || link.closest(".asset-previews")) return;
-
-                const url = new URL(href, document.baseURI);
-                if (url.origin !== window.location.origin || !["http:", "https:"].includes(url.protocol)) return;
-
-                event.preventDefault();
-                navigate(url.href, true);
-            });
-
-            window.addEventListener("popstate", () => navigate(window.location.href));
-        })();
-    </script>
 </body>
 
 </html>

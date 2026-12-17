@@ -176,6 +176,12 @@
   "$id": "https://luna.linwood.dev/schemas/index-v1.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "properties": {
+    "accent_color": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "assets": {
       "items": {
         "$ref": "#/$defs/Asset"
@@ -227,6 +233,12 @@
       },
       "default": {},
       "type": "object"
+    },
+    "logo_url": {
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "name": {
       "type": "string"

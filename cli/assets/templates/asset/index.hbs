@@ -1,22 +1,42 @@
 {{#> layouts/asset.hbs activeTab="home"}}
+<div class="asset-overview">
     {{#if asset.preview_urls}}
-    <section class="asset-previews mb-xl" aria-label="Previews">
-        {{#each asset.preview_urls}}
-        <a href="{{this}}"><img src="{{this}}" loading="lazy" alt="Preview {{inc @index}} of {{display ../asset}}"></a>
-        {{/each}}
-    </section>
+    <a class="card secondary no-decoration asset-preview" href="{{asset.id}}/images.html">
+        <span class="preview-strip">
+            {{#each asset.preview_urls}}
+            {{#if (lt @index 3)}}
+            <img src="{{this}}" alt="Preview {{inc @index}} of {{display ../asset}}">
+            {{/if}}
+            {{/each}}
+        </span>
+        <span>{{#if (eq (len asset.preview_urls) 1)}}View image{{else}}View all {{len asset.preview_urls}} images{{/if}} <span aria-hidden="true">→</span></span>
+    </a>
     {{/if}}
-    <div class="row wrap align-start gap-lg mb-xl">
-        {{#if asset.description}}
-        <section class="flex min-w-md max-w-xl">
-            {{{md asset.description}}}
-        </section>
+    <div class="asset-details col gap-md">
+        {{#if asset.summary}}<p class="asset-summary">{{asset.summary}}</p>{{/if}}
+        {{#if asset.description}}<div class="asset-markdown">{{{md asset.description}}}</div>{{/if}}
+        {{#if asset.categories}}
+        <nav class="row wrap gap-xs" aria-label="Categories">
+            {{#each asset.categories}}
+            <a class="btn secondary" href="categories/{{slug this}}.html">Browse {{this}} <span aria-hidden="true">→</span></a>
+            {{/each}}
+        </nav>
         {{/if}}
-        <section class="card paper flex min-w-md">
-            <p class="m-none bold">Latest release</p>
-            <h2 class="m-none">{{asset.current_version.name}}</h2>
-            {{#if asset.current_version.published}}<time>{{asset.current_version.published}}</time>{{/if}}
-            <div>{{{md asset.current_version.changes}}}</div>
+        <section class="card paper gap-sm">
+            <div class="row wrap gap-xs align-center justify-between">
+                <h2 class="m-none">Version {{asset.current_version.name}}</h2>
+                {{#if asset.current_version.published}}<time>{{asset.current_version.published}}</time>{{/if}}
+            </div>
+            {{#if asset.current_version.changes}}<div class="asset-markdown">{{{md asset.current_version.changes}}}</div>{{/if}}
+            {{#if asset.license}}<small>License · {{asset.license}}</small>{{/if}}
         </section>
+        {{#if (or asset.website asset.source asset.sponsor)}}
+        <div class="row wrap gap-sm">
+            {{#if asset.website}}<a href="{{asset.website}}" target="_blank" rel="noopener noreferrer">Website</a>{{/if}}
+            {{#if asset.source}}<a href="{{asset.source}}" target="_blank" rel="noopener noreferrer">Source</a>{{/if}}
+            {{#if asset.sponsor}}<a href="{{asset.sponsor}}" target="_blank" rel="noopener noreferrer">Sponsor</a>{{/if}}
+        </div>
+        {{/if}}
     </div>
+</div>
 {{/layouts/asset.hbs}}

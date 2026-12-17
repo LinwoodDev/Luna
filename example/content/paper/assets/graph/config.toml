@@ -1,0 +1,24 @@
+name = "graph"
+display_name = "Graph Paper"
+author = "paper"
+id = "paper/graph"
+summary = "Blue graph paper with stronger lines every five squares."
+description = """
+Plan a room or draw a scale diagram on a **20 × 20 grid**. The gallery shows a furnished room sketched over the grid. The downloadable sheet is blank.
+
+Print at 100 mm wide for 5 mm squares, keeping the width and height equal.
+"""
+categories = ["Paper"]
+license = "CC0-1.0"
+thumbnail_url = "./content/paper/assets/graph/graph.svg"
+preview_urls = [
+  "./content/paper/assets/graph/graph.svg",
+  "./content/paper/assets/graph/room.svg",
+]
+previous_versions = []
+
+[current_version]
+name = "1.0.0"
+changes = "Each five-square block has a darker outline for counting longer distances."
+download_url = "./content/paper/assets/graph/graph.svg"
+sha256 = "e49212b8cbfa784ff426db9eeefb6be0700ef742085c055b73324c320b094c55"

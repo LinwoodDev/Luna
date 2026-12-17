@@ -62,6 +62,18 @@ pub fn validate_repository(data: &RepositoryData) -> Result<(), ValidationErrors
     }
     require_name("name", &data.info.name, &mut errors);
 
+    validate_optional_urlish("logo_url", data.info.logo_url.as_deref(), &mut errors);
+    if let Some(color) = &data.info.accent_color
+        && !(color.len() == 7
+            && color.starts_with('#')
+            && color.bytes().skip(1).all(|c| c.is_ascii_hexdigit()))
+    {
+        errors.push(ValidationError::new(
+            "accent_color",
+            "expected a color in #RRGGBB format",
+        ));
+    }
+
     let mut author_names = HashSet::new();
     for (index, author) in data.authors.iter().enumerate() {
         let path = format!("authors[{index}]");

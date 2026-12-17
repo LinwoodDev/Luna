@@ -30,6 +30,17 @@ Open http://localhost:8000. The starter includes a working example asset, a READ
 
 Change the registry name, summary, description, categories, and navigation links in `config.toml`. Remove `content/example/` once you have added your own assets.
 
+## Customize your library
+
+To replace the Luna logo and accent, add these optional fields near the top of the registry's `config.toml`, before any table headers.
+
+```toml
+logo_url = "./logo.svg"
+accent_color = "#75e6b2"
+```
+
+Add the logo file alongside `config.toml` and choose a six-digit hex color that stands out against the dark background. The default image bundling copies the logo into the static output. Inter Variable and its license are included locally in every build.
+
 ## Add an author and asset
 
 ```sh
@@ -61,6 +72,8 @@ sha256 = "REPLACE_WITH_THE_REAL_64_CHARACTER_DIGEST"
 ```
 
 The CLI writes the real digest when using `--file`; the placeholder above explains the field and must not be copied as a valid checksum. `name`, `author`, and `id` must agree with the directory names. Optional descriptions may be omitted. Include license and source information for contributors and users.
+
+Use `display_name` for the title visitors see and `license` for the asset license. Set `thumbnail_url` for an icon and `preview_urls` for a list of full-size images. An asset without a thumbnail gets a colored initial based on its ID. It can still have full-size previews.
 
 For a remote download, pass `--download-url https://example.com/my-pack.zip --sha256 YOUR_DIGEST` instead of `--file`. Replace the example URL and digest with real values. Without either option, `create asset` creates metadata for you to finish; fill in the URL and checksum before validating.
 
