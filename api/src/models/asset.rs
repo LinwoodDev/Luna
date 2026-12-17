@@ -3,12 +3,16 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use toml::value::Datetime;
 
-// Path: content/{author}/{name}/asset.toml
+// Path: content/{author}/assets/{name}/config.toml
 #[derive(Debug, Serialize, Deserialize, JsonSchema, Clone, Default)]
 pub struct Asset {
     pub author: String,
     pub name: String,
     pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub license: Option<String>,
     pub thumbnail_url: Option<String>,
     pub preview_urls: Option<Vec<String>>,
     pub current_version: Version,
@@ -26,6 +30,7 @@ pub struct Asset {
 pub struct Version {
     pub name: String,
     pub changes: String,
+    #[serde(default, with = "published")]
     #[schemars(with = "Option<String>")]
     pub published: Option<Datetime>,
     pub download_url: String,
@@ -33,7 +38,40 @@ pub struct Version {
     pub blake3: Option<String>,
 }
 
-// Path: content/{author}/author.toml
+// Keep native TOML dates and older indexes readable, but emit a string in JSON.
+mod published {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+    use toml::value::Datetime;
+
+    pub fn serialize<S: Serializer>(
+        value: &Option<Datetime>,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        value
+            .as_ref()
+            .map(ToString::to_string)
+            .serialize(serializer)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Datetime>, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Date {
+            Native(Datetime),
+            Text(String),
+        }
+        Option::<Date>::deserialize(deserializer)?
+            .map(|date| match date {
+                Date::Native(date) => Ok(date),
+                Date::Text(text) => text.parse().map_err(serde::de::Error::custom),
+            })
+            .transpose()
+    }
+}
+
+// Path: content/{author}/config.toml
 #[derive(Debug, Serialize, Deserialize, JsonSchema, Clone, Default)]
 pub struct Author {
     pub name: String,

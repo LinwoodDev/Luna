@@ -22,7 +22,7 @@
             <h2>Published assets</h2>
             <ul class="col gap-sm p-none">
                 {{#each assets}}
-                {{> components/item.hbs href=(concat this.author "/" this.name "/") title=this.name description=this.summary}}
+                {{> components/asset.hbs }}
                 {{else}}
                 <li class="card paper">No assets found.</li>
                 {{/each}}

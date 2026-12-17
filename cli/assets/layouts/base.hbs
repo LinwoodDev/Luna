@@ -12,6 +12,7 @@
     <title>{{> title}}</title>
     <base href="{{root}}" />
 
+    <link rel="alternate" type="application/json" title="Registry index" href="index.json" />
     <link rel="stylesheet" href="main.css" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="custom.css" />
@@ -23,12 +24,16 @@
     <main id="content">
         {{> @partial-block }}
     </main>
-    <footer class="container-lg row wrap align-center justify-between gap-md pv-lg">
-        <div>
-            <strong>{{info.name}}</strong>
-            <p class="m-none">Powered by Luna {{luna.version}}</p>
-        </div>
-        <nav class="row wrap" aria-label="Footer navigation">
+    <footer class="container-lg text-center">
+        <nav class="row wrap justify-center gap-xs" aria-label="Library navigation">
+            <a href="authors.html" class="btn browse-link">Authors</a>
+            <a href="categories.html" class="btn browse-link">Categories</a>
+            <a href="index.json" class="btn" download="index.json">JSON index</a>
+        </nav>
+        <nav class="row wrap justify-center gap-xs" aria-label="Footer navigation">
+            {{#each info.navbar_links}}
+            <a href="{{this}}" target="_blank" rel="noopener noreferrer" class="btn mobile-link">{{@key}}</a>
+            {{/each}}
             {{#if info.imprint}}
             <a href="{{info.imprint}}" target="_blank" rel="noopener noreferrer" class="btn">Imprint</a>
             {{/if}}
@@ -39,6 +44,7 @@
             <a href="{{this}}" target="_blank" rel="noopener noreferrer" class="btn">{{@key}}</a>
             {{/each}}
         </nav>
+        <p>Powered by Luna {{luna.version}}</p>
     </footer>
     <script>
         (() => {
@@ -98,10 +104,10 @@
                 if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
                 const link = event.target.closest?.("a[href]");
-                if (!link || link.target || link.download) return;
+                if (!link || link.target || link.hasAttribute("download")) return;
 
                 const href = link.getAttribute("href");
-                if (!href || href.startsWith("#")) return;
+                if (!href || href.startsWith("#") || link.closest(".asset-previews")) return;
 
                 const url = new URL(href, document.baseURI);
                 if (url.origin !== window.location.origin || !["http:", "https:"].includes(url.protocol)) return;

@@ -30,7 +30,7 @@ enum Commands {
     /// Create new files
     #[command(subcommand)]
     Create(CreateCommands),
-    /// Create a new repository configuration file (alias for create repository)
+    /// Create a starter registry with an example asset, guides, and GitHub workflows
     Init(CreateRepositoryArgs),
     /// Inspect the current repository
     Get(InspectArgs),
@@ -58,7 +58,7 @@ enum Commands {
 
 #[derive(Subcommand)]
 enum CreateCommands {
-    /// Create a new repository configuration file (config.toml)
+    /// Create a starter registry with configuration, content, and contribution files
     Repository(CreateRepositoryArgs),
     /// Create a new author file (content/{author}/config.toml)
     Author(CreateAuthorArgs),
@@ -77,7 +77,7 @@ struct CreateRepositoryArgs {
     /// The path of the repository
     #[arg(short, long, default_value = ".")]
     path: String,
-    /// Overwrite the file if it already exists.
+    /// Overwrite config.toml if it exists. Other existing project files are preserved.
     #[arg(short, long)]
     force: bool,
 }
@@ -87,10 +87,10 @@ struct CreateAuthorArgs {
     /// The name of the author.
     #[arg()]
     name: String,
-    // The display name of the author.
-    #[arg(short, long)]
+    /// The display name of the author.
+    #[arg(short = 'n', long)]
     display_name: Option<String>,
-    /// THe avatar URL of the author.
+    /// The avatar URL of the author.
     #[arg(short, long)]
     avatar_url: Option<String>,
     /// The description of the author.
@@ -118,9 +118,27 @@ struct CreateAssetArgs {
     /// The name of the asset.
     #[arg()]
     name: String,
+    /// Human-readable title shown in the library.
+    #[arg(long)]
+    display_name: Option<String>,
+    /// License for this asset, for example CC-BY-4.0.
+    #[arg(long)]
+    license: Option<String>,
     /// The description of the asset.
     #[arg(short, long)]
     description: Option<String>,
+    /// Local file inside the repository. Calculates SHA-256 automatically.
+    #[arg(long, conflicts_with_all = ["download_url", "sha256"])]
+    file: Option<std::path::PathBuf>,
+    /// Download URL for a remotely hosted file. Requires --sha256.
+    #[arg(long, requires = "sha256")]
+    download_url: Option<String>,
+    /// SHA-256 of the remote download. Requires --download-url.
+    #[arg(long, requires = "download_url")]
+    sha256: Option<String>,
+    /// Version of the new asset.
+    #[arg(long, default_value = "1.0.0")]
+    version_name: String,
     /// The path of the repository
     #[arg(short, long, default_value = ".")]
     path: String,
@@ -183,6 +201,9 @@ struct DocsArgs {
     /// - public/**/*
     #[arg(long)]
     custom_root: Option<String>,
+    /// URL path of the published site, such as /my-registry/ for GitHub Pages.
+    #[arg(long, default_value = "/")]
+    base_path: String,
 }
 
 fn main() -> Result<()> {
@@ -214,6 +235,7 @@ fn main() -> Result<()> {
             args.page_size,
             args.bundle.clone(),
             args.custom_root.to_owned(),
+            args.base_path.to_owned(),
         )?,
         Commands::Build(args) => {
             generate(args.index.to_owned())?;
@@ -223,6 +245,7 @@ fn main() -> Result<()> {
                 args.page_size,
                 args.bundle.clone(),
                 args.custom_root.to_owned(),
+                args.base_path.to_owned(),
             )?;
         }
         Commands::Preview(args) => preview(args.path.to_owned(), args.port)?,
@@ -285,6 +308,7 @@ fn docs(
     page_size: usize,
     bundle: docs::BundleStrategy,
     custom_root: Option<String>,
+    base_path: String,
 ) -> Result<()> {
     let index_content = std::fs::read_to_string(&index)
         .with_context(|| format!("Could not read index file {index}"))?;
@@ -292,7 +316,7 @@ fn docs(
     let data = RepositoryData::from_index(&index_content).context("Could not parse index file")?;
     data.validate().context("Index validation failed")?;
 
-    docs::generate_docs(&data, path, page_size, bundle, custom_root)
+    docs::generate_docs(&data, path, page_size, bundle, custom_root, &base_path)
         .context("Error while generating docs")?;
 
     println!("Successfully generated docs.");

@@ -1,4 +1,5 @@
 name = "testasset"
+display_name = "Note Components"
 author = "codedoctor"
 id = "codedoctor/testasset"
 categories = ["template"]

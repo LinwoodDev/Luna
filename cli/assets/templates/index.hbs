@@ -1,36 +1,48 @@
 {{#> layouts/main.hbs title="Home" active_page="home"}}
-<div class="container">
-    <div class="hero">
-        <h1 class="hero-title">{{info.name}}</h1>
-        <p class="hero-description">{{info.summary}}</p>
-        <div class="row wrap gap-sm mt-sm">
-            <a class="btn primary" href="assets.html">Explore assets</a>
-            <a class="btn secondary" href="search.html">Search registry</a>
-        </div>
-    </div>
-    <section class="row wrap gap-sm mb-xl" aria-label="Registry overview">
-        <a class="card paper no-decoration text col gap-xs flex min-w-sm" href="assets.html"><strong class="h2">{{asset_count}}</strong><span>Assets</span></a>
-        <a class="card paper no-decoration text col gap-xs flex min-w-sm" href="authors.html"><strong class="h2">{{author_count}}</strong><span>Authors</span></a>
-        <a class="card paper no-decoration text col gap-xs flex min-w-sm" href="categories.html"><strong class="h2">{{category_count}}</strong><span>Categories</span></a>
-    </section>
-    {{#if info.description}}
-    <section class="big-section max-w-xl">
-        <h2>About this registry</h2>
-        <div>{{{md info.description}}}</div>
-    </section>
-    {{/if}}
+<section class="long-section library-intro">
+    <h1 class="title">{{info.name}}</h1>
+    {{#if info.summary}}<p class="subtitle">{{info.summary}}</p>{{/if}}
     {{> components/search.hbs }}
-    <section class="big-section">
-      <h2>Browse by category</h2>
-      {{#if categories}}
-        <ul class="row wrap gap-sm p-none">
-          {{#each categories}}
-            <li class="flex min-w-md"><a class="card secondary no-decoration text row align-center justify-between gap-sm w-full" href="categories/{{slug this}}.html"><span>{{this}}</span><span aria-hidden="true">→</span></a></li>
-          {{/each}}
-        </ul>
-      {{else}}
-        <p>No categories available.</p>
-      {{/if}}
-    </section>
-</div>
+</section>
+{{#if assets}}
+<section class="library-section">
+    <h2 class="section-title pb-md">Assets</h2>
+    <ul class="asset-grid">
+        {{#each assets}}
+        <li>
+            <a class="card secondary h-full no-decoration asset-tile" href="{{author}}/{{name}}/">
+                {{> components/icon.hbs image=thumbnail_url title=(display this)}}
+                <strong>{{display this}}</strong>
+                <small>@{{author}}</small>
+            </a>
+        </li>
+        {{/each}}
+    </ul>
+    {{#if (gt asset_count (len assets))}}
+    <div class="row justify-center mt-md">
+        <a class="btn secondary" href="assets.html">View all {{asset_count}} assets →</a>
+    </div>
+    {{/if}}
+</section>
+{{/if}}
+<section class="library-section">
+    <h2 class="section-title pb-md">Browse</h2>
+    <nav class="browse-links" aria-label="Browse library">
+        <a class="btn secondary" href="authors.html">Authors ({{author_count}})</a>
+        <a class="btn secondary" href="categories.html">Categories ({{category_count}})</a>
+    </nav>
+    {{#if categories}}
+    <ul class="row wrap justify-center gap-xs p-none mt-sm">
+        {{#each categories}}
+        <li><a class="btn" href="categories/{{slug this}}.html">{{this}}</a></li>
+        {{/each}}
+    </ul>
+    {{/if}}
+</section>
+{{#if info.description}}
+<section class="library-section container-md">
+    <h2 class="section-title pb-md">About this registry</h2>
+    <div>{{{md info.description}}}</div>
+</section>
+{{/if}}
 {{/layouts/main.hbs}}

@@ -169,7 +169,12 @@ async function initSearch() {
   const template = document.getElementById("search-item-template");
   const emptySection = document.getElementById("search-empty");
 
-  const hasParams = Array.from(params.keys()).length > 0;
+  const hasParams = params.has("assets") || params.has("authors");
+  const sort = document.getElementById("search-sort");
+  if (sort) {
+    sort.value = params.get("sort") === "reverse" ? "reverse" : "name";
+    sort.addEventListener("change", performSearch);
+  }
   const includeAssets = !hasParams || params.get("assets") === "on";
   const includeAuthors = !hasParams || params.get("authors") === "on";
 
@@ -219,7 +224,9 @@ async function initSearch() {
 
     // Update URL
     const url = new URL(window.location);
-    if (query) url.searchParams.set("q", query);
+    if (sort?.value === "reverse") url.searchParams.set("sort", "reverse");
+    else url.searchParams.delete("sort");
+    if (query) url.searchParams.set("q", searchInput.value.trim());
     else url.searchParams.delete("q");
     url.searchParams.set("assets", includeAssets ? "on" : "off");
     url.searchParams.set("authors", includeAuthors ? "on" : "off");
@@ -251,7 +258,7 @@ async function initSearch() {
 
       if (!query) return true;
 
-      const hay = [item.name, item.summary || "", item.description || "", ...itemCats]
+      const hay = [item.id, item.name, item.display_name, item.license, item.summary, item.description, ...itemCats]
         .join(" ")
         .toLowerCase();
       return hay.includes(query);
@@ -264,6 +271,12 @@ async function initSearch() {
         .toLowerCase()
         .includes(query);
     });
+
+    const direction = sort?.value === "reverse" ? -1 : 1;
+    const compare = (a, b) => direction * (a.display_name || a.name)
+      .localeCompare(b.display_name || b.name);
+    assetMatches.sort(compare);
+    authorMatches.sort(compare);
 
     statusEl.textContent = "";
     statusEl.style.display = "none";
@@ -281,8 +294,23 @@ async function initSearch() {
         const href =
           encodeURIComponent(item.author || "unknown") +
           "/" +
-          encodeURIComponent(item.name);
-        if (populateResult(node, href, item.name, item.author ? `by ${item.author}` : "")) {
+          encodeURIComponent(item.name) + "/";
+        if (populateResult(node, href, item.display_name || item.name, item.summary || "")) {
+          const detail = document.createElement("small");
+          detail.textContent = `@${item.author} · ${item.current_version.name}`;
+          node.querySelector(".search-title").after(detail);
+          const icon = document.createElement(item.thumbnail_url ? "img" : "span");
+          icon.className = "asset-icon";
+          if (item.thumbnail_url) {
+            icon.alt = "";
+            icon.loading = "lazy";
+            icon.src = item.thumbnail_url;
+          } else {
+            icon.classList.add("asset-initial");
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = Array.from((item.display_name || item.name).trim())[0] || "?";
+          }
+          node.querySelector(".search-link").prepend(icon);
           listEl.appendChild(node);
         }
       });
@@ -301,7 +329,7 @@ async function initSearch() {
           node,
           encodeURIComponent(author.name),
           author.display_name || author.name,
-          author.email || "",
+          author.description || `@${author.name}`,
         )) {
           listEl.appendChild(node);
         }
@@ -342,6 +370,10 @@ async function initSearch() {
         asset.categories.forEach((c) => allCategories.add(c));
       }
     });
+    if (includedCategories.length || excludedCategories.length) {
+      const details = document.getElementById("search-filters")?.closest("details");
+      if (details) details.open = true;
+    }
     renderCategories(
       Array.from(allCategories).sort(),
       includedCategories,

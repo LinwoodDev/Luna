@@ -32,6 +32,10 @@ pub enum DocsError {
     },
     #[error("Page size must be greater than zero")]
     InvalidPageSize,
+    #[error(
+        "Base path must start and end with / and contain no whitespace, query, fragment, or parent segments"
+    )]
+    InvalidBasePath,
     #[error("Index serialization failed: {0}")]
     Serialize(#[from] serde_json::Error),
 }
@@ -56,7 +60,8 @@ const ASSET_PAGES: [&str; 2] = ["index", "changes"];
 
 fn build_engine() -> Result<HandlebarsTemplateEngine<'static>, DocsError> {
     let mut engine = HandlebarsTemplateEngine::new();
-    handlebars_helper!(markdown_helper: |content : str| {
+    handlebars_helper!(markdown_helper: |value: Value| {
+        let content = value.as_str().unwrap_or("");
         markdown::to_html_with_options(content, &markdown::Options::gfm()).unwrap_or(content.to_string())
     });
     engine
@@ -75,6 +80,7 @@ fn build_engine() -> Result<HandlebarsTemplateEngine<'static>, DocsError> {
     handlebars_helper!(display: |named: Value| {
         let v = named
             .get("display_name")
+            .filter(|value| value.as_str().is_some_and(|name| !name.is_empty()))
             .or_else(|| named.get("name"))
             .unwrap_or(&named);
         match v {
@@ -82,6 +88,10 @@ fn build_engine() -> Result<HandlebarsTemplateEngine<'static>, DocsError> {
             other            => other.to_string(),
         }
     });
+    handlebars_helper!(initial: |title: str| title.trim().chars().next().unwrap_or('?').to_string());
+    engine
+        .registry()
+        .register_helper("initial", Box::new(initial));
     // slug helper for building category URLs
     handlebars_helper!(slug: |s: str| {
         slugify(s)
@@ -173,9 +183,7 @@ fn bundle_assets(
         if let Some(url) = &author.avatar_url {
             let ext = get_extension(url);
             let rel_path = format!("assets/images/authors/{}.{}", author.name, ext);
-            if let Ok(path) = download_asset(url, output, &rel_path, None) {
-                author.avatar_url = Some(path);
-            }
+            author.avatar_url = Some(download_asset(url, output, &rel_path, None)?);
         }
     }
 
@@ -184,17 +192,13 @@ fn bundle_assets(
         if let Some(url) = &asset.thumbnail_url {
             let ext = get_extension(url);
             let rel_path = format!("assets/images/assets/{}_thumbnail.{}", asset.id, ext);
-            if let Ok(path) = download_asset(url, output, &rel_path, None) {
-                asset.thumbnail_url = Some(path);
-            }
+            asset.thumbnail_url = Some(download_asset(url, output, &rel_path, None)?);
         }
         if let Some(urls) = &mut asset.preview_urls {
             for (i, url) in urls.iter_mut().enumerate() {
                 let ext = get_extension(url);
                 let rel_path = format!("assets/images/assets/{}_preview_{}.{}", asset.id, i, ext);
-                if let Ok(path) = download_asset(url, output, &rel_path, None) {
-                    *url = path;
-                }
+                *url = download_asset(url, output, &rel_path, None)?;
             }
         }
 
@@ -209,14 +213,12 @@ fn bundle_assets(
                     "assets/downloads/{}/{}/{}",
                     asset.id, version.name, filename
                 );
-                if let Ok(path) = download_asset(
+                version.download_url = download_asset(
                     &version.download_url,
                     output,
                     &rel_path,
                     Some(&version.sha256),
-                ) {
-                    version.download_url = path;
-                }
+                )?;
             }
         }
     }
@@ -233,13 +235,15 @@ fn download_asset(
 
     if target_path.exists() {
         if let Some(expected) = expected_sha256 {
-            if calculate_sha256(&target_path).is_ok_and(|actual| actual == expected) {
-                return Ok(rel_path.to_string());
+            if calculate_sha256(&target_path)
+                .is_ok_and(|actual| actual.eq_ignore_ascii_case(expected))
+            {
+                return Ok(format!("./{rel_path}"));
             }
         } else {
             // For images without explicit checksums, we assume they are correct if they exist
             // This could be improved with ETags or Last-Modified if needed
-            return Ok(rel_path.to_string());
+            return Ok(format!("./{rel_path}"));
         }
     }
 
@@ -249,23 +253,25 @@ fn download_asset(
 
     // Check if it's a remote URL
     if url.starts_with("http") {
-        let response = reqwest::blocking::get(url)?;
+        let response = reqwest::blocking::Client::builder()
+            .timeout(std::time::Duration::from_secs(60))
+            .build()?
+            .get(url)
+            .send()?
+            .error_for_status()?;
         let content = response.bytes()?;
         let mut file = fs::File::create(&target_path)?;
         file.write_all(&content)?;
     } else {
         let src_path = Path::new(url);
-        if src_path.exists() {
-            fs::copy(src_path, &target_path)?;
-        } else {
-            return Ok(url.to_string());
-        }
+        fs::copy(src_path, &target_path)?;
     }
 
     // Verify after download if checksum provided
     if let Some(expected) = expected_sha256 {
         let actual = calculate_sha256(&target_path)?;
-        if actual != expected {
+        if !actual.eq_ignore_ascii_case(expected) {
+            fs::remove_file(&target_path)?;
             return Err(DocsError::ChecksumMismatch {
                 path: rel_path.to_string(),
                 expected: expected.to_string(),
@@ -274,10 +280,10 @@ fn download_asset(
         }
     }
 
-    Ok(rel_path.to_string())
+    Ok(format!("./{rel_path}"))
 }
 
-fn calculate_sha256(path: &Path) -> Result<String, DocsError> {
+pub(crate) fn calculate_sha256(path: &Path) -> Result<String, DocsError> {
     let mut file = fs::File::open(path)?;
     let mut hasher = IoWrapper(Sha256::new());
     std::io::copy(&mut file, &mut hasher)?;
@@ -380,9 +386,20 @@ pub fn generate_docs(
     page_size: usize,
     bundle: BundleStrategy,
     custom_root: Option<String>,
+    base_path: &str,
 ) -> Result<(), DocsError> {
     if page_size == 0 {
         return Err(DocsError::InvalidPageSize);
+    }
+    if !base_path.starts_with('/')
+        || !base_path.ends_with('/')
+        || base_path
+            .chars()
+            .any(|c| c.is_whitespace() || matches!(c, '?' | '#' | '\\'))
+        || base_path.contains("//")
+        || base_path.split('/').any(|part| matches!(part, "." | ".."))
+    {
+        return Err(DocsError::InvalidBasePath);
     }
 
     let output_path = Path::new(&output);
@@ -397,7 +414,7 @@ pub fn generate_docs(
     }
 
     let mut router = LunaRouter::new();
-    let root = "/".to_string();
+    let root = base_path.to_string();
     let custom_root = custom_root.map(PathBuf::from);
     let mut engine = build_engine()?;
     register_custom_templates(&mut engine, custom_root.as_deref())?;
@@ -453,7 +470,17 @@ pub fn generate_docs(
     base_context.insert("category_count".to_string(), json!(all_categories.len()));
 
     let context = &Value::Object(base_context.clone());
-    add_route(&mut router, "index.html", "templates/index.hbs", context)?;
+    let mut home = base_context.clone();
+    home.insert(
+        "assets".into(),
+        json!(&data.assets[..data.assets.len().min(6)]),
+    );
+    add_route(
+        &mut router,
+        "index.html",
+        "templates/index.hbs",
+        &Value::Object(home),
+    )?;
     add_route(&mut router, "search.html", "templates/search.hbs", context)?;
 
     // Categories overview page
@@ -690,6 +717,7 @@ mod tests {
             0,
             BundleStrategy::None,
             None,
+            "/",
         );
 
         assert!(matches!(result, Err(DocsError::InvalidPageSize)));

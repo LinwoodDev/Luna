@@ -1,0 +1,16 @@
+name: Request an asset or update
+description: Suggest a new asset or an update to an existing one
+body:
+  - type: input
+    id: asset
+    attributes:
+      label: Asset name or ID
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: What should be added or updated?
+      description: Include source, download, version, and license links if available.
+    validations:
+      required: true

@@ -14,6 +14,7 @@
             </li>
             {{/each}}
         </ul>
+        {{#if (gt last_page 1)}}
         <nav class="row wrap align-center justify-center gap-md mv-lg" aria-label="Authors pagination">
             {{#if previous_page_path}}
             <a class="btn secondary" href="{{previous_page_path}}">Previous</a>
@@ -23,6 +24,7 @@
             <a class="btn secondary" href="{{next_page_path}}">Next</a>
             {{/if}}
         </nav>
+        {{/if}}
     </section>
 </div>
 {{/layouts/main.hbs}}

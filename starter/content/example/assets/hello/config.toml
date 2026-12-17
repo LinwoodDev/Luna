@@ -1,0 +1,14 @@
+name = "hello"
+display_name = "Hello, Luna!"
+license = "CC0-1.0"
+author = "example"
+id = "example/hello"
+summary = "Your first working asset"
+categories = ["example"]
+previous_versions = []
+
+[current_version]
+name = "1.0.0"
+changes = "Initial release. Sample content is available under CC0-1.0."
+download_url = "./content/example/assets/hello/pack.txt"
+sha256 = "208f69d186eb932e4d84ce0e45ba5eff4c49511732038c9821f6dfe5b9ef944c"

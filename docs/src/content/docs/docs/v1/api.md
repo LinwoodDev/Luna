@@ -20,12 +20,26 @@ Assets use the `{author}/{name}` namespace. Consumers should treat `id`, `author
   "id": "codedoctor/starter-pack",
   "author": "codedoctor",
   "name": "starter-pack",
-  "categories": ["texture-pack"]
+  "display_name": "Starter Pack",
+  "license": "CC-BY-4.0",
+  "categories": ["texture-pack"],
+  "current_version": {
+    "name": "1.0.0",
+    "changes": "First release",
+    "published": "2026-01-03",
+    "download_url": "./packs/starter.zip",
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "previous_versions": []
 }
 ```
 
-Use `luna schema` to print the JSON Schema generated from the Rust API structs, or `luna schema docs/public/schemas/index-v1.schema.json` to write it to a file. The published docs site exposes the generated file at `/schemas/index-v1.schema.json`.
+The generated site links to its own `index.json` in the footer. Publish the contents of `output/docs/` together. With `--bundle all`, this index points to the copied files. Resolve relative URLs against the URL of that index, including any hosting subdirectory. The separate `output/index.json` retains the source paths.
 
-Use `luna check` before publishing to catch duplicate IDs, missing authors, drifting asset IDs, invalid URLs, and invalid checksums.
+Set `display_name` and `license` in the asset TOML or pass `--display-name` and `--license` to `luna_cli create asset`. Both are optional. The display name leaves the ID and URL unchanged. Each asset may independently provide a `thumbnail_url` and a list of `preview_urls`. The library uses the first letter of the title for entries without a thumbnail. The generated index stores `published` as a date or datetime string when supplied and `null` otherwise.
+
+Use `luna_cli schema` to print the JSON Schema generated from the Rust API structs, or `luna_cli schema docs/public/schemas/index-v1.schema.json` to write it to a file. The published docs site exposes the generated file at `/schemas/index-v1.schema.json`.
+
+Use `luna_cli check` before publishing to catch duplicate IDs, missing authors, drifting asset IDs, invalid URLs, and invalid checksum formats. Use `luna_cli build --bundle all` to verify downloaded files against those checksums.
 
 The Rust API crate can be found [in the `api` folder of the git repository](https://github.com/LinwoodDev/Luna/tree/main/api).

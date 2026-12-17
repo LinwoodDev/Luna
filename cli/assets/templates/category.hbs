@@ -7,13 +7,14 @@
     <section class="section mt-md">
         <ul class="col gap-sm p-none">
             {{#each assets}}
-            {{> components/item.hbs href=(concat this.author "/" this.name) title=this.name description=this.summary }}
+            {{> components/asset.hbs }}
             {{else}}
             <li class="col justify-center align-center gap-sm">
                 <p class="text">No assets found.</p>
             </li>
             {{/each}}
         </ul>
+        {{#if (gt last_page 1)}}
         <nav class="row wrap align-center justify-center gap-md mv-lg" aria-label="Category pagination">
             {{#if previous_page_path}}
             <a class="btn secondary" href="{{previous_page_path}}">Previous</a>
@@ -23,6 +24,7 @@
             <a class="btn secondary" href="{{next_page_path}}">Next</a>
             {{/if}}
         </nav>
+        {{/if}}
     </section>
 </div>
 {{/layouts/main.hbs}}

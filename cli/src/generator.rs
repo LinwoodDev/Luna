@@ -31,6 +31,8 @@ impl RepositoryDirectory {
                 }
             }
         }
+        data.authors.sort_by(|a, b| a.name.cmp(&b.name));
+        data.assets.sort_by(|a, b| a.id.cmp(&b.id));
         Ok(data)
     }
 }

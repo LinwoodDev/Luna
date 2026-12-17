@@ -11,8 +11,7 @@
                 <button type="submit" class="btn primary">Search</button>
             </div>
 
-            <div class="row wrap gap-md align-center">
-                <strong>Show</strong>
+            <div class="row wrap gap-sm align-center">
                 <div class="form-group">
                     <input type="checkbox" name="authors" id="search-authors" checked>
                     <label for="search-authors" class="form-label">Authors</label>
@@ -21,6 +20,13 @@
                     <input type="checkbox" name="assets" id="search-assets" checked>
                     <label for="search-assets" class="form-label">Assets</label>
                 </div>
+            </div>
+            <div class="row wrap gap-sm align-center">
+                <select aria-label="Sort by" id="search-sort" name="sort">
+                    <option value="name">Name (A–Z)</option>
+                    <option value="reverse">Name (Z–A)</option>
+                </select>
+                <a class="btn secondary" href="search.html">Reset</a>
             </div>
 
             <details>

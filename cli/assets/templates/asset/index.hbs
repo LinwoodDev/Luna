@@ -1,11 +1,21 @@
 {{#> layouts/asset.hbs activeTab="home"}}
+    {{#if asset.preview_urls}}
+    <section class="asset-previews mb-xl" aria-label="Previews">
+        {{#each asset.preview_urls}}
+        <a href="{{this}}"><img src="{{this}}" loading="lazy" alt="Preview {{inc @index}} of {{display ../asset}}"></a>
+        {{/each}}
+    </section>
+    {{/if}}
     <div class="row wrap align-start gap-lg mb-xl">
+        {{#if asset.description}}
         <section class="flex min-w-md max-w-xl">
             {{{md asset.description}}}
         </section>
+        {{/if}}
         <section class="card paper flex min-w-md">
-            <p class="subtitle">Latest release</p>
-            <h2>{{asset.current_version.name}}</h2>
+            <p class="m-none bold">Latest release</p>
+            <h2 class="m-none">{{asset.current_version.name}}</h2>
+            {{#if asset.current_version.published}}<time>{{asset.current_version.published}}</time>{{/if}}
             <div>{{{md asset.current_version.changes}}}</div>
         </section>
     </div>

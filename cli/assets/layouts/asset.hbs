@@ -1,12 +1,16 @@
-{{#> layouts/main.hbs title=asset.name active_page="" }}
+{{#> layouts/main.hbs title=(display asset) active_page="" }}
 <section class="row wrap align-stretch gap-md mv-lg" aria-label="Asset header">
   <div class="card paper col gap-sm flex min-w-md">
-    <h1 class="m-none">{{asset.name}}</h1>
+    <div class="row align-center gap-sm">
+      {{> components/icon.hbs image=asset.thumbnail_url title=(display asset)}}
+      <h1 class="m-none">{{display asset}}</h1>
+    </div>
+    {{#if asset.summary}}<p class="m-none">{{asset.summary}}</p>{{/if}}
     <p class="m-none">by <a href="{{asset.author}}/">{{asset.author}}</a></p>
     {{#if asset.categories}}
       <div class="row gap-xs wrap align-center">
         <span class="sr-only">Categories:</span>
-        <ul class="row gap-xs align-center m-none p-none" style="list-style: none;">
+        <ul class="row wrap gap-xs align-center m-none p-none" style="list-style: none;">
           {{#each asset.categories}}
             <li><a class="btn secondary" href="categories/{{slug this}}.html">{{this}}</a></li>
           {{/each}}
@@ -22,6 +26,8 @@
   </div>
   <aside class="card paper col gap-sm min-w-md">
       <a class="btn primary {{#if (eq activeTab 'download')}}active{{/if}}" href="{{asset.author}}/{{asset.name}}/download.html">Download {{asset.current_version.name}}</a>
+    {{#if asset.license}}<span>License · {{asset.license}}</span>{{/if}}
+    {{#if (or asset.website asset.source asset.sponsor)}}
     <ul class="col gap-xs p-none">
       {{#if asset.website}}
         <li><a class="btn secondary" href="{{asset.website}}" target="_blank" rel="noopener noreferrer">Website</a></li>
@@ -33,6 +39,7 @@
         <li><a class="btn secondary" href="{{asset.sponsor}}" target="_blank" rel="noopener noreferrer">Sponsor</a></li>
       {{/if}}
     </ul>
+    {{/if}}
   </aside>
 </section>
 

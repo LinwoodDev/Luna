@@ -8,6 +8,15 @@ use luna_api::models::{
 
 use crate::{CreateAssetArgs, CreateAuthorArgs, CreateCommands, CreateRepositoryArgs};
 
+#[derive(rust_embed::RustEmbed)]
+#[folder = "../starter"]
+#[include = "README.md"]
+#[include = "CONTRIBUTING.md"]
+#[include = ".gitignore"]
+#[include = ".github/**"]
+#[include = "content/**"]
+struct Starter;
+
 pub fn create_repository(args: &CreateRepositoryArgs) -> anyhow::Result<()> {
     let repository_path = std::path::Path::new(&args.path);
     let directory_name = repository_path
@@ -39,10 +48,23 @@ pub fn create_repository(args: &CreateRepositoryArgs) -> anyhow::Result<()> {
         )
     })?;
     file.write_all(toml.as_bytes())?;
+    for path in Starter::iter() {
+        let target = repository_path.join(path.as_ref());
+        // Preserve existing project files, including when --force replaces config.toml.
+        if target.exists() {
+            continue;
+        }
+        if let Some(parent) = target.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        let content = Starter::get(path.as_ref()).context("Missing starter file")?;
+        std::fs::write(&target, content.data.as_ref())?;
+    }
     println!(
         "Repository configuration file created at {}",
         repository_path.display()
     );
+    println!("Read README.md, then run luna_cli check and luna_cli build --bundle all.");
     Ok(())
 }
 
@@ -81,11 +103,39 @@ pub fn create_author(args: &CreateAuthorArgs) -> anyhow::Result<()> {
 }
 
 pub fn create_asset(args: &CreateAssetArgs) -> anyhow::Result<()> {
+    let (download_url, sha256) = if let Some(file) = &args.file {
+        anyhow::ensure!(
+            !file.is_absolute()
+                && !file
+                    .components()
+                    .any(|part| matches!(part, std::path::Component::ParentDir)),
+            "--file must be a relative path inside the repository"
+        );
+        let source = std::path::Path::new(&args.path).join(file);
+        let hash = crate::docs::calculate_sha256(&source)
+            .with_context(|| format!("Could not hash {}", source.display()))?;
+        let relative = file.to_string_lossy().replace('\\', "/");
+        (format!("./{}", relative.trim_start_matches("./")), hash)
+    } else {
+        (
+            args.download_url.clone().unwrap_or_default(),
+            args.sha256.clone().unwrap_or_default(),
+        )
+    };
     let asset = Asset {
         author: args.author.clone(),
         name: args.name.clone(),
         id: format!("{}/{}", args.author, args.name),
+        display_name: args.display_name.clone(),
+        license: args.license.clone(),
         description: args.description.clone(),
+        current_version: luna_api::models::asset::Version {
+            name: args.version_name.clone(),
+            changes: "Initial release".to_string(),
+            download_url,
+            sha256,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let toml = toml::to_string(&asset)?;
@@ -105,7 +155,7 @@ pub fn create_asset(args: &CreateAssetArgs) -> anyhow::Result<()> {
             asset_path.display()
         )
     })?;
-    let file_path = asset_path.join("asset.toml");
+    let file_path = asset_path.join("config.toml");
     if file_path.exists() && !args.force {
         return Err(anyhow::anyhow!(
             "Asset file already exists at {}. Use --force to overwrite.",
@@ -116,6 +166,11 @@ pub fn create_asset(args: &CreateAssetArgs) -> anyhow::Result<()> {
         .with_context(|| format!("Failed to create asset file at {}", asset_path.display()))?;
     file.write_all(toml.as_bytes())?;
     println!("Asset file created at {}", asset_path.display());
+    if args.file.is_none() && args.download_url.is_none() {
+        println!(
+            "Set current_version.download_url and current_version.sha256 in config.toml before running luna_cli check."
+        );
+    }
     Ok(())
 }
 

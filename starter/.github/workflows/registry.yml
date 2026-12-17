@@ -1,0 +1,73 @@
+name: Registry
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate metadata
+        uses: LinwoodDev/Luna@develop
+        with:
+          command: check
+      - name: Set site path
+        id: site
+        env:
+          LUNA_BASE_PATH: ${{ vars.LUNA_BASE_PATH }}
+        run: |
+          repository="${GITHUB_REPOSITORY#*/}"
+          case "$repository" in
+            *.github.io) default_path=/ ;;
+            *) default_path="/$repository/" ;;
+          esac
+          echo "base_path=${LUNA_BASE_PATH:-$default_path}" >> "$GITHUB_OUTPUT"
+      - name: Verify downloads and build site
+        uses: LinwoodDev/Luna@develop
+        with:
+          command: build
+          bundle: all
+          base_path: ${{ steps.site.outputs.base_path }}
+      - name: Upload site for review
+        uses: actions/upload-artifact@v7
+        with:
+          name: registry-site
+          path: output/docs/
+          if-no-files-found: error
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: output/docs/
+
+  deploy:
+    name: Publish registry
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

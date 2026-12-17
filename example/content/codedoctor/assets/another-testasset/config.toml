@@ -1,4 +1,5 @@
 name = "another-testasset"
+display_name = "Texture Pack"
 author = "codedoctor"
 id = "codedoctor/another-testasset"
 categories = ["texture-pack"]

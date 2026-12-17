@@ -5,6 +5,7 @@
     <h2>{{this.name}}</h2>
     <a class="btn primary" href="{{../asset.author}}/{{../asset.name}}/download/{{this.name}}.html">Download</a>
   </div>
+  {{#if this.published}}<time>{{this.published}}</time>{{/if}}
   <div>{{{md this.changes}}}</div>
   {{/with}}
 </section>
@@ -21,6 +22,7 @@
             <a class="btn primary" href="{{../asset.author}}/{{../asset.name}}/download/{{this.name}}.html">Download</a>
           </div>
           <hr>
+          {{#if this.published}}<time>{{this.published}}</time>{{/if}}
           <div>{{{md this.changes}}}</div>
         </li>
         {{/each}}

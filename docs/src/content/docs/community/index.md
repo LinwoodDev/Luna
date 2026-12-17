@@ -2,7 +2,7 @@
 title: Community
 ---
 
-Welcome to the community section.
+Read the [contribution guide](/community/contributing/) to report bugs, test development builds or work on Luna. To share assets, see [registry contributions](/docs/v1/contributing/).
 
 ## Useful links
 
