@@ -262,7 +262,7 @@ export async function initSearch() {
 
   try {
     // Revalidate the browser's cached index with ETag or Last-Modified.
-    const res = await fetch("index.json", { cache: "no-cache" });
+    const res = await fetch("index-v1.json", { cache: "no-cache" });
     if (!res.ok) throw new Error(`The registry returned HTTP ${res.status}.`);
     const data = await res.json();
     if (!searchInput.isConnected) return;

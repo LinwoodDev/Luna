@@ -10,7 +10,7 @@ Luna stands for **Lightweight Universal Networked Assets**.
 
 It lets you keep asset metadata in a Git repository and publish it as a static JSON index plus an optional documentation website. Apps can read the generated index directly from GitHub Pages, Netlify, Vercel, or any static host without a backend.
 
-It uses TOML files for repository, author, and asset metadata. The generated `index.json` is versioned, validated, and documented with a JSON Schema.
+It uses TOML files for repository, author, and asset metadata. The generated `index-v1.json` is versioned, validated, and documented with a JSON Schema.
 
 Luna uses a namespace system with {author}/{name} to allow for easy organization of assets.
 

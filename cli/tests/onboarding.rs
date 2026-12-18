@@ -71,8 +71,13 @@ fn starter_builds_with_optional_descriptions_and_pages_path() {
     registry.ok(&["build", "--bundle", "all", "--base-path", "/my-registry/"]);
     let html = fs::read_to_string(registry.file("output/docs/index.html")).unwrap();
     assert!(html.contains("<base href=\"/my-registry/\""));
-    let index = fs::read_to_string(registry.file("output/docs/index.json")).unwrap();
+    assert!(html.contains("href=\"index-v1.json\""));
+    assert!(registry.file("output/index-v1.json").is_file());
+    assert!(!registry.file("output/index.json").exists());
+    assert!(!registry.file("output/docs/index.json").exists());
+    let index = fs::read_to_string(registry.file("output/docs/index-v1.json")).unwrap();
     let data: serde_json::Value = serde_json::from_str(&index).unwrap();
+    assert_eq!(data["file_version"], 1);
     let url = data["assets"][0]["current_version"]["download_url"]
         .as_str()
         .unwrap();
@@ -222,7 +227,7 @@ fn mixed_thumbnails_and_dates_are_available_in_static_html_and_json() {
     ]);
     registry.ok(&["build", "--bundle", "all", "--base-path", "/library/"]);
     let site = registry.file("output/docs");
-    let index = fs::read_to_string(site.join("index.json")).unwrap();
+    let index = fs::read_to_string(site.join("index-v1.json")).unwrap();
     let data = luna_api::models::RepositoryData::from_index(&index).unwrap();
     data.validate().unwrap();
     let json: serde_json::Value = serde_json::from_str(&index).unwrap();
@@ -377,7 +382,7 @@ previews = [{{ path = "http-icon.png" }}]
     registry.ok(&["build"]);
     let site = registry.file("output/docs");
     let data: serde_json::Value =
-        serde_json::from_slice(&fs::read(site.join("index.json")).unwrap()).unwrap();
+        serde_json::from_slice(&fs::read(site.join("index-v1.json")).unwrap()).unwrap();
     let image = &data["assets"][0]["thumbnail"];
     assert_eq!(image["sha256"], hash);
     assert_eq!(
@@ -433,7 +438,7 @@ fn preview_uses_current_sources_unless_given_a_directory() {
     let registry = Registry::new();
     registry.ok(&["init"]);
     registry.ok(&["build"]);
-    let saved = registry.file("output/docs/index.json");
+    let saved = registry.file("output/docs/index-v1.json");
     fs::write(&saved, "stale").unwrap();
     fs::write(registry.file("output/docs/removed.html"), "obsolete").unwrap();
     let config = registry.file("content/example/assets/hello/config.toml");
@@ -466,12 +471,12 @@ fn preview_uses_current_sources_unless_given_a_directory() {
             .strip_prefix("Listening on ")
             .unwrap()
             .replace("localhost", "127.0.0.1");
-        let index = client.get(format!("{base}/index.json")).send();
+        let index = client.get(format!("{base}/index-v1.json")).send();
         let removed = client.get(format!("{base}/removed.html")).send();
         let index = index.map(|r| (r.headers().clone(), r.text()));
         let revalidated = index.as_ref().ok().and_then(|(headers, _)| {
             client
-                .get(format!("{base}/index.json"))
+                .get(format!("{base}/index-v1.json"))
                 .header("If-Modified-Since", headers.get("last-modified")?)
                 .send()
                 .ok()

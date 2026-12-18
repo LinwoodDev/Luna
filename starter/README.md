@@ -11,7 +11,7 @@ luna_cli check
 luna_cli preview
 ```
 
-Open http://localhost:8000. Restart the preview after edits. Run `luna_cli build --bundle all` to save the site and its bundled JSON index in `output/docs/`. `output/index.json` contains the original download URLs; publish `output/docs/` when bundling files.
+Open http://localhost:8000. Restart the preview after edits. Run `luna_cli build --bundle all` to save the site and its bundled JSON index in `output/docs/`. `output/index-v1.json` contains the original download URLs; publish `output/docs/` when bundling files.
 
 Edit `config.toml` to set your registry name and summary. The sample is in `content/example/`; remove that directory when your own assets are ready. Sample content is available under CC0-1.0. Choose and document a license for your own assets.
 
@@ -37,7 +37,7 @@ Luna calculates SHA-256 for a local file. Use paths without spaces inside this r
 1. Create an empty GitHub repository with `main` as its default branch. Commit these files and push them there. `luna_cli init` creates files; initialize Git separately with `git init -b main` if needed.
 2. Under **Settings → Pages**, select **GitHub Actions** as the source before the first publishing run.
 3. The included workflow checks every PR and publishes after a successful push to `main`. If you use another default branch, update both the branch trigger and deployment conditions in `.github/workflows/registry.yml`.
-4. Your site is normally at `https://OWNER.github.io/REPOSITORY/` and its index at `https://OWNER.github.io/REPOSITORY/index.json`. Open the deployment URL in the Actions run to confirm it.
+4. Your site is normally at `https://OWNER.github.io/REPOSITORY/` and its index at `https://OWNER.github.io/REPOSITORY/index-v1.json`. Open the deployment URL in the Actions run to confirm it.
 5. For a custom domain, set the repository variable `LUNA_BASE_PATH` to `/` and configure the domain in Pages. For other hosts, build with `--base-path /` and upload `output/docs/`.
 6. Add a branch protection rule or ruleset for `main` requiring the **Validate registry** check and pull requests before merging. For a team, also require review. Configure this in GitHub; workflows cannot enable repository settings by themselves.
 

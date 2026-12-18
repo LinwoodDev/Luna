@@ -23,4 +23,4 @@ cd example
 
 `preview` builds a temporary site from the current registry at startup. Restart it after editing files. It bundles all versions and images by default. Use `--bundle images` to skip version downloads or `--bundle none` to skip all downloads. Pass `--custom-root custom-docs` to test overrides.
 
-To inspect a saved build without regenerating it, run `luna_cli preview output/docs`. The command `luna_cli build --bundle all` writes `output/index.json` and `output/docs/`. See the [CLI guide](https://luna.linwood.dev/docs/v1/intro/) for configuration, template overrides, and asset bundling.
+To inspect a saved build without regenerating it, run `luna_cli preview output/docs`. The command `luna_cli build --bundle all` writes `output/index-v1.json` and `output/docs/`. See the [CLI guide](https://luna.linwood.dev/docs/v1/intro/) for configuration, template overrides, and asset bundling.

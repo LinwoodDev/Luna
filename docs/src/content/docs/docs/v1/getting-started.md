@@ -40,7 +40,7 @@ accent_color = "#75e6b2"
 
 Add the logo file alongside `config.toml` and choose a six-digit hex color that stands out against the dark background. The default image bundling copies the logo into the static output. Inter Variable and its license are included locally in every build.
 
-To display a plain-text message above the navigation on every page, set `notice` in the same section of `config.toml`. The message also appears in `index.json` as the top-level `notice` field. Omit the field to hide the banner.
+To display a plain-text message above the navigation on every page, set `notice` in the same section of `config.toml`. The message also appears in `index-v1.json` as the top-level `notice` field. Omit the field to hide the banner.
 
 ## Add an author and asset
 
@@ -114,7 +114,7 @@ luna_cli preview output/docs
 
 `check` validates metadata, names, URLs, and digest format. It does not download files. `build --bundle all` also downloads or copies files and verifies the actual bytes. Missing files, HTTP errors, and checksum mismatches fail the build. Image bundling also fails if a referenced image cannot be fetched. `--bundle none` builds without fetching files, which is useful when working offline, but does not verify downloads.
 
-`output/index.json` keeps original download URLs. `output/docs/index.json` contains the URLs of bundled files. Publish the entire `output/docs/` directory for a bundled registry. The `output/` directory is ignored by Git.
+`output/index-v1.json` keeps original download URLs. `output/docs/index-v1.json` contains the URLs of bundled files. Publish the entire `output/docs/` directory for a bundled registry. The `output/` directory is ignored by Git.
 
 ## Publish with GitHub Pages
 
@@ -130,7 +130,7 @@ luna_cli preview output/docs
    git push -u origin main
    ```
 
-4. The starter workflow runs **Validate registry**, then **Publish registry** after success. Open its deployment URL in the Actions tab. Your index is at `https://YOUR_ACCOUNT.github.io/YOUR_REGISTRY/index.json`.
+4. The starter workflow runs **Validate registry**, then **Publish registry** after success. Open its deployment URL in the Actions tab. Your index is at `https://YOUR_ACCOUNT.github.io/YOUR_REGISTRY/index-v1.json`.
 5. Add a branch protection rule or ruleset requiring PRs and **Validate registry** before merging. Require review if another maintainer is available. GitHub settings are separate from the files Luna generates.
 
 Every PR validates metadata, verifies downloads, and builds the site. It uploads a `registry-site` artifact for review. Publishing runs only on `main`, after checks pass. Fork PRs do not need deployment secrets.

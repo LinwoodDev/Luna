@@ -24,7 +24,7 @@ enum Commands {
         #[command(flatten)]
         args: InspectArgs,
         /// The path of the index file.
-        #[arg(default_value = "output/index.json")]
+        #[arg(default_value = "output/index-v1.json")]
         path: String,
     },
     /// Create new files
@@ -45,7 +45,7 @@ enum Commands {
     /// Generate an index file out of the current repository
     Generate {
         /// The path where the index file should get generated.
-        #[arg(default_value = "output/index.json")]
+        #[arg(default_value = "output/index-v1.json")]
         path: String,
     },
     /// Generate documentation for the current index file
@@ -192,7 +192,7 @@ struct DocsArgs {
     #[arg(default_value = "output/docs")]
     path: String,
     /// The path of the index file.
-    #[arg(default_value = "output/index.json")]
+    #[arg(default_value = "output/index-v1.json")]
     index: String,
     /// The page size of lists. Default to: 20
     #[arg(long, default_value_t = 20)]

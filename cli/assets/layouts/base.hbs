@@ -13,7 +13,7 @@
     <base href="{{root}}" />
 
     <script type="module" src="navigation.js"></script>
-    <link rel="alternate" type="application/json" title="Registry index" href="index.json" />
+    <link rel="alternate" type="application/json" title="Registry index" href="index-v1.json" />
     <link rel="icon" href="{{#if info.logo.url}}{{info.logo.url}}{{else}}logo.svg{{/if}}" />
     <link rel="stylesheet" href="fonts/index.css" />
     <link rel="stylesheet" href="main.css" />
@@ -37,7 +37,7 @@
         <nav class="row wrap justify-center gap-xs" aria-label="Library navigation">
             <a href="authors.html" class="btn browse-link">Browse authors</a>
             <a href="categories.html" class="btn browse-link">Browse categories</a>
-            <a href="index.json" class="btn" download="index.json">Download JSON index</a>
+            <a href="index-v1.json" class="btn" download="index-v1.json">Download JSON index</a>
         </nav>
         <nav class="row wrap justify-center gap-xs" aria-label="Footer navigation">
             {{#each info.navbar_links}}

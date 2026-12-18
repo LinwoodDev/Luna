@@ -2,7 +2,7 @@
 title: API Reference
 ---
 
-Luna generates a versioned `index.json` file for consumers. The current format is `file_version = 1`.
+Fetch `index-v1.json` from the registry root and check that `file_version` is `1`. Ignore unknown fields so that new optional metadata can be added within v1. Breaking changes will use a new filename and a matching `file_version`.
 
 ```json
 {
@@ -34,7 +34,7 @@ Assets use the `{author}/{name}` namespace. Consumers should treat `id`, `author
 }
 ```
 
-The generated site links to its own `index.json` in the footer. Publish the contents of `output/docs/` together. With `--bundle all`, this index points to the copied files. Resolve relative URLs against the URL of that index, including any hosting subdirectory. The separate `output/index.json` retains the source paths.
+The generated site links to its own `index-v1.json` in the footer. Publish the contents of `output/docs/` together. With `--bundle all`, this index points to the copied files. Resolve relative URLs against the URL of that index, including any hosting subdirectory. The separate `output/index-v1.json` retains the source paths.
 
 Set `display_name` and `license` in the asset TOML or pass `--display-name` and `--license` to `luna_cli create asset`. Both are optional. The display name leaves the ID and URL unchanged. Each asset may independently provide a `thumbnail` and a list of `previews`. The library uses the first letter of the title for entries without a thumbnail. The generated index stores `published` as a date or datetime string when supplied and `null` otherwise.
 

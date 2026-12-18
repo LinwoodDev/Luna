@@ -456,7 +456,7 @@ pub fn generate_docs(
             .add_context_route(path, &engine, template, &page)
             .map_err(|e| DocsError::Render(path.to_string(), e))
     };
-    router.add_simple_route("index.json", data.to_index()?);
+    router.add_simple_route("index-v1.json", data.to_index()?);
     let mut base_context = Map::new();
     base_context.insert("info".to_string(), json!(data.info));
     base_context.insert("root".to_string(), json!(root));

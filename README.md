@@ -76,7 +76,7 @@ steps:
     with:
       command: 'build'
       path: 'output/docs'
-      index_path: 'output/index.json'
+      index_path: 'output/index-v1.json'
 ```
 
 This development example uses `@develop`; pin a release containing the required features or a full commit SHA for reproducible builds. The [starter workflow](starter/.github/workflows/registry.yml) validates PRs and publishes to GitHub Pages after merging.
@@ -88,7 +88,7 @@ If you only want to generate the index or docs separately, you can use the `gene
 You can override the built-in Handlebars templates and bundled public files by passing a custom root directory:
 
 ```bash
-luna_cli docs output/docs output/index.json --custom-root custom-docs
+luna_cli docs output/docs output/index-v1.json --custom-root custom-docs
 ```
 
 Supported override structure inside `custom-docs`:
