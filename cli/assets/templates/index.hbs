@@ -16,7 +16,7 @@
         {{#each assets}}
         <li>
             <a class="card secondary h-full no-decoration asset-tile" href="{{author}}/{{name}}/">
-                {{> components/icon.hbs image=thumbnail_url title=(display this) key=id}}
+                {{> components/icon.hbs image=thumbnail.url title=(display this) key=id}}
                 <strong>{{display this}}</strong>
                 <small>@{{author}}</small>
             </a>

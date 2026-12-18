@@ -35,7 +35,7 @@ Change the registry name, summary, description, categories, and navigation links
 To replace the Luna logo and accent, add these optional fields near the top of the registry's `config.toml`, before any table headers.
 
 ```toml
-logo_url = "./logo.svg"
+logo = { path = "logo.svg" }
 accent_color = "#75e6b2"
 ```
 
@@ -75,11 +75,27 @@ sha256 = "REPLACE_WITH_THE_REAL_64_CHARACTER_DIGEST"
 
 The CLI writes the real digest when using `--file`; the placeholder above explains the field and must not be copied as a valid checksum. `name`, `author`, and `id` must agree with the directory names. Optional descriptions may be omitted. Include license and source information for contributors and users.
 
-Use `display_name` for the title visitors see and `license` for the asset license. Set `thumbnail_url` for an icon and `preview_urls` for a list of full-size images. An asset without a thumbnail gets a colored initial based on its ID. It can still have full-size previews.
+Use `display_name` for the title visitors see and `license` for the asset license. Set `thumbnail` for an icon and `previews` for a list of full-size images. An asset without a thumbnail gets a colored initial based on its ID. It can still have full-size previews.
 
 For a remote download, pass `--download-url https://example.com/my-pack.zip --sha256 YOUR_DIGEST` instead of `--file`. Replace the example URL and digest with real values. Without either option, `create asset` creates metadata for you to finish; fill in the URL and checksum before validating.
 
 Compute SHA-256 with `sha256sum FILE` on Linux, `shasum -a 256 FILE` on macOS, or `Get-FileHash FILE -Algorithm SHA256` in PowerShell.
+
+## Images
+
+Add image fields before `[current_version]` in the asset configuration. Local paths resolve from the registry root, where you run Luna. Use forward slashes and avoid whitespace. A leading `./` is optional.
+
+```toml
+thumbnail = { path = "images/icon.png" }
+previews = [
+  { path = "images/detail.png" },
+  { url = "https://example.com/preview.png", sha256 = "REPLACE_WITH_THE_REAL_64_CHARACTER_DIGEST" },
+]
+```
+
+The same format works for the registry's `logo` and an author's `avatar`. When creating an author, pass a local path or URL to `--avatar-url` and the digest to `--avatar-sha256`. HTTP(S) images require SHA-256. For local images you can omit it or supply it to catch unexpected changes.
+
+The default build and `--bundle all` verify each supplied image digest before publishing. With `--bundle none`, the browser loads images directly without verifying their contents. Local files must then be served at the referenced paths.
 
 ## Check and preview
 

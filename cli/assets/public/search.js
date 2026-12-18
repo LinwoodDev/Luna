@@ -247,12 +247,12 @@ export async function initSearch() {
           const detail = document.createElement("small");
           detail.textContent = `@${item.author} · ${item.current_version.name}`;
           node.querySelector(".search-title").after(detail);
-          const icon = document.createElement(item.thumbnail_url ? "img" : "span");
+          const icon = document.createElement(item.thumbnail?.url ? "img" : "span");
           icon.className = "asset-icon";
-          if (item.thumbnail_url) {
+          if (item.thumbnail?.url) {
             icon.alt = "";
             icon.loading = "lazy";
-            icon.src = item.thumbnail_url;
+            icon.src = item.thumbnail?.url;
           } else {
             icon.classList.add("asset-initial");
             const hue = new TextEncoder().encode(item.id).reduce((h, byte) => (31 * h + byte) % 360, 0);

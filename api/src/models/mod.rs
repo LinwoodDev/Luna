@@ -8,6 +8,42 @@ use asset::*;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+/// An image location relative to the registry root, or an HTTP(S) URL.
+#[derive(Debug, Serialize, JsonSchema, Clone)]
+#[schemars(extend(
+    "if" = {"properties": {"url": {"pattern": "^https?://"}}},
+    "then" = {"required": ["sha256"], "properties": {"sha256": {"type": "string"}}}
+))]
+pub struct Resource {
+    pub url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(regex(pattern = "^[a-fA-F0-9]{64}$"))]
+    pub sha256: Option<String>,
+}
+
+impl<'de> Deserialize<'de> for Resource {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged, deny_unknown_fields)]
+        enum Input {
+            Legacy(String),
+            Object {
+                #[serde(alias = "path")]
+                url: String,
+                sha256: Option<String>,
+            },
+        }
+        Ok(match Input::deserialize(deserializer)? {
+            Input::Legacy(url) => Self { url, sha256: None },
+            Input::Object { url, sha256 } => Self { url, sha256 },
+        })
+    }
+}
+
+pub fn is_remote(location: &str) -> bool {
+    location.starts_with("https://") || location.starts_with("http://")
+}
+
 const FILE_VERSION: u8 = 1;
 
 pub trait Named {
@@ -43,7 +79,8 @@ impl Named for RepositoryData {
 #[derive(Debug, Serialize, Deserialize, JsonSchema, Clone, Default)]
 pub struct RepositoryInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub logo_url: Option<String>,
+    #[serde(alias = "logo_url")]
+    pub logo: Option<Resource>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub accent_color: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

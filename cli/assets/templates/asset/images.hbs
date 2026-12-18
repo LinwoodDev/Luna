@@ -1,11 +1,11 @@
 {{#> layouts/asset.hbs activeTab="images" tabTitle="Images"}}
 <ul class="asset-gallery" aria-label="Images of {{display asset}}">
-    {{#each asset.preview_urls}}
+    {{#each asset.previews}}
     <li>
-        <a class="card secondary no-decoration" href="{{this}}" target="_blank" rel="noopener noreferrer">
-            <img src="{{this}}" loading="lazy" alt="Preview {{inc @index}} of {{display ../asset}}">
+        <a class="card secondary no-decoration" href="{{this.url}}" target="_blank" rel="noopener noreferrer">
+            <img src="{{this.url}}" loading="lazy" alt="Preview {{inc @index}} of {{display ../asset}}">
             <span class="row wrap gap-xs align-center justify-between">
-                <small>Image {{inc @index}} of {{len ../asset.preview_urls}}</small>
+                <small>Image {{inc @index}} of {{len ../asset.previews}}</small>
                 <strong>Open full size <span aria-hidden="true">↗</span><span class="sr-only"> in a new tab</span></strong>
             </span>
         </a>

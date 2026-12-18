@@ -1,15 +1,15 @@
 {{#> layouts/asset.hbs activeTab="home"}}
 <div class="asset-overview">
-    {{#if asset.preview_urls}}
+    {{#if asset.previews}}
     <a class="card secondary no-decoration asset-preview" href="{{asset.id}}/images.html">
         <span class="preview-strip">
-            {{#each asset.preview_urls}}
+            {{#each asset.previews}}
             {{#if (lt @index 3)}}
-            <img src="{{this}}" alt="Preview {{inc @index}} of {{display ../asset}}">
+            <img src="{{this.url}}" alt="Preview {{inc @index}} of {{display ../asset}}">
             {{/if}}
             {{/each}}
         </span>
-        <span>{{#if (eq (len asset.preview_urls) 1)}}View image{{else}}View all {{len asset.preview_urls}} images{{/if}} <span aria-hidden="true">→</span></span>
+        <span>{{#if (eq (len asset.previews) 1)}}View image{{else}}View all {{len asset.previews}} images{{/if}} <span aria-hidden="true">→</span></span>
     </a>
     {{/if}}
     <div class="asset-details col gap-md">

@@ -8,7 +8,7 @@ The dots help line up letters while leaving open space for curves. Print the squ
 """
 categories = ["Paper"]
 license = "CC0-1.0"
-preview_urls = ["./content/codedoctor/assets/testasset/testasset.svg"]
+previews = [{ path = "./content/codedoctor/assets/testasset/testasset.svg" }]
 previous_versions = []
 
 [current_version]

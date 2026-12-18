@@ -10,7 +10,7 @@ For a digital notebook, lock the paper as a background layer before writing.
 """
 categories = ["Paper"]
 license = "CC0-1.0"
-preview_urls = ["./content/paper/assets/ruled/ruled.svg"]
+previews = [{ path = "./content/paper/assets/ruled/ruled.svg" }]
 previous_versions = []
 
 [current_version]

@@ -1,4 +1,4 @@
-use crate::models::Named;
+use crate::models::{Named, Resource};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use toml::value::Datetime;
@@ -13,8 +13,10 @@ pub struct Asset {
     pub display_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub license: Option<String>,
-    pub thumbnail_url: Option<String>,
-    pub preview_urls: Option<Vec<String>>,
+    #[serde(alias = "thumbnail_url")]
+    pub thumbnail: Option<Resource>,
+    #[serde(alias = "preview_urls")]
+    pub previews: Option<Vec<Resource>>,
     pub current_version: Version,
     pub previous_versions: Vec<Version>,
     pub summary: Option<String>,
@@ -76,7 +78,8 @@ mod published {
 pub struct Author {
     pub name: String,
     pub display_name: Option<String>,
-    pub avatar_url: Option<String>,
+    #[serde(alias = "avatar_url")]
+    pub avatar: Option<Resource>,
     pub description: Option<String>,
     pub email: Option<String>,
     pub links: Vec<String>,

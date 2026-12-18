@@ -10,8 +10,8 @@ Compare Canyon with Alpine to see how the same shapes read differently in warm c
 """
 categories = ["Illustrations"]
 license = "CC0-1.0"
-thumbnail_url = "./content/north/assets/canyon/canyon.svg"
-preview_urls = ["./content/north/assets/canyon/canyon.svg"]
+thumbnail = { path = "./content/north/assets/canyon/canyon.svg" }
+previews = [{ path = "./content/north/assets/canyon/canyon.svg" }]
 previous_versions = []
 
 [current_version]

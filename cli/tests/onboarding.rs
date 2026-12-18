@@ -231,7 +231,7 @@ fn mixed_thumbnails_and_dates_are_available_in_static_html_and_json() {
         "2026-01-03"
     );
     assert_eq!(json["assets"][1]["license"], "MIT");
-    let thumbnail = data.assets[0].thumbnail_url.as_ref().unwrap();
+    let thumbnail = data.assets[0].thumbnail.as_ref().unwrap().url.as_str();
     assert!(site.join(thumbnail).is_file());
     for page in ["index.html", "assets.html", "example/index.html"] {
         let html = fs::read_to_string(site.join(page)).unwrap();
@@ -250,7 +250,7 @@ fn mixed_thumbnails_and_dates_are_available_in_static_html_and_json() {
     let gallery = fs::read_to_string(site.join("example/hello/images.html")).unwrap();
     assert!(gallery.contains(r#"href="example/hello/images.html#content""#));
     assert!(gallery.contains(r#"aria-current="page" href="example/hello/images.html""#));
-    let preview = &data.assets[0].preview_urls.as_ref().unwrap()[0];
+    let preview = data.assets[0].previews.as_ref().unwrap()[0].url.as_str();
     assert!(site.join(preview).is_file());
     assert!(gallery.contains(&format!(r#"href="{preview}""#)));
     let plain = fs::read_to_string(site.join("example/plain/index.html")).unwrap();
@@ -320,4 +320,107 @@ fn changelog_links_each_release_once() {
         assert!(html.contains(&format!("href=\"{path}\"")));
         assert!(site.join(path).is_file());
     }
+}
+
+#[test]
+fn remote_images_require_hashes_even_when_unbundled() {
+    let registry = Registry::new();
+    registry.ok(&["init"]);
+    let config = registry.file("content/example/assets/hello/config.toml");
+    let original = fs::read_to_string(&config).unwrap();
+    fs::write(
+        config,
+        format!(
+            r#"thumbnail_url = "https://example.com/image.png"
+previews = [{{ url = "https://example.com/image.png", sha256 = "bad" }}]
+{original}"#
+        ),
+    )
+    .unwrap();
+    let output = registry.run(&["build", "--bundle", "none"]);
+    assert!(!output.status.success());
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert!(errors.contains("thumbnail.sha256"));
+    assert!(errors.contains("previews[0].sha256"));
+    assert!(
+        !registry
+            .run(&[
+                "create",
+                "author",
+                "remote",
+                "--avatar-url",
+                "https://example.com/a.png"
+            ])
+            .status
+            .success()
+    );
+}
+
+#[test]
+fn local_resources_use_registry_paths_and_recheck_changed_files() {
+    let registry = Registry::new();
+    registry.ok(&["init"]);
+    let hash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+    let config = registry.file("content/example/assets/hello/config.toml");
+    let original = fs::read_to_string(&config).unwrap();
+    fs::write(
+        config,
+        format!(
+            r#"thumbnail = {{ path = "http-icon.png", sha256 = "{hash}" }}
+previews = [{{ path = "http-icon.png" }}]
+{original}"#
+        ),
+    )
+    .unwrap();
+    fs::write(registry.file("http-icon.png"), "abc").unwrap();
+    registry.ok(&["create", "author", "local", "--avatar-url", "http-icon.png"]);
+    registry.ok(&["build"]);
+    let site = registry.file("output/docs");
+    let data: serde_json::Value =
+        serde_json::from_slice(&fs::read(site.join("index.json")).unwrap()).unwrap();
+    let image = &data["assets"][0]["thumbnail"];
+    assert_eq!(image["sha256"], hash);
+    assert_eq!(
+        fs::read(site.join(image["url"].as_str().unwrap())).unwrap(),
+        b"abc"
+    );
+    assert!(site.join("assets/images/authors/local.png").is_file());
+    fs::write(registry.file("http-icon.png"), "changed").unwrap();
+    let output = registry.run(&["build"]);
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("Checksum mismatch"));
+}
+
+#[test]
+fn rejects_remote_image_with_wrong_bytes() {
+    let registry = Registry::new();
+    registry.ok(&["init"]);
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/icon.png", listener.local_addr().unwrap());
+    registry.ok(&[
+        "create",
+        "author",
+        "remote",
+        "--avatar-url",
+        &url,
+        "--avatar-sha256",
+        &"0".repeat(64),
+    ]);
+    let server = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut request = [0; 4096];
+        let _ = stream.read(&mut request);
+        stream
+            .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\nConnection: close\r\n\r\nabc")
+            .unwrap();
+    });
+    let output = registry.run(&["build"]);
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("Checksum mismatch"));
+    server.join().unwrap();
+    assert!(
+        !registry
+            .file("output/docs/assets/images/authors/remote.png")
+            .exists()
+    );
 }

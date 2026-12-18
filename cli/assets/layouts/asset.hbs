@@ -2,7 +2,7 @@
 <article class="asset-page">
     <div class="asset-heading">
         <section class="asset-header row align-center gap-sm" aria-label="Asset header">
-            {{> components/icon.hbs image=asset.thumbnail_url title=(display asset) key=asset.id}}
+            {{> components/icon.hbs image=asset.thumbnail.url title=(display asset) key=asset.id}}
             <div class="flex">
                 <h1 class="m-none">{{display asset}}</h1>
                 <a href="{{asset.author}}/">@{{asset.author}}</a>
@@ -10,7 +10,7 @@
         </section>
         <nav aria-label="Asset navigation" class="asset-tabs row wrap gap-xs">
             <a class="btn" {{#if (eq activeTab 'home')}}aria-current="page"{{/if}} href="{{asset.id}}/">Overview</a>
-            {{#if asset.preview_urls}}
+            {{#if asset.previews}}
             <a class="btn" {{#if (eq activeTab 'images')}}aria-current="page"{{/if}} href="{{asset.id}}/images.html">Images</a>
             {{/if}}
             <a class="btn" {{#if (eq activeTab 'changes')}}aria-current="page"{{/if}} href="{{asset.id}}/changes.html">Changelog</a>

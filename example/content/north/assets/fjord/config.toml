@@ -10,8 +10,8 @@ The Tundra palette includes the same sky and sun colors for matching page accent
 """
 categories = ["Illustrations"]
 license = "CC0-1.0"
-thumbnail_url = "./content/north/assets/fjord/fjord.svg"
-preview_urls = ["./content/north/assets/fjord/fjord.svg"]
+thumbnail = { path = "./content/north/assets/fjord/fjord.svg" }
+previews = [{ path = "./content/north/assets/fjord/fjord.svg" }]
 previous_versions = []
 
 [current_version]

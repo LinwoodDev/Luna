@@ -12,7 +12,7 @@ Use the darkest green for contour lines and the two middle shades to distinguish
 """
 categories = ["Palettes"]
 license = "CC0-1.0"
-preview_urls = ["./content/north/assets/tundra/tundra.svg"]
+previews = [{ path = "./content/north/assets/tundra/tundra.svg" }]
 previous_versions = []
 
 [current_version]

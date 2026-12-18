@@ -10,10 +10,10 @@ Print at 100 mm wide for 5 mm squares, keeping the width and height equal.
 """
 categories = ["Paper"]
 license = "CC0-1.0"
-thumbnail_url = "./content/paper/assets/graph/graph.svg"
-preview_urls = [
-  "./content/paper/assets/graph/graph.svg",
-  "./content/paper/assets/graph/room.svg",
+thumbnail = { path = "./content/paper/assets/graph/graph.svg" }
+previews = [
+  { path = "./content/paper/assets/graph/graph.svg" },
+  { path = "./content/paper/assets/graph/room.svg" },
 ]
 previous_versions = []
 

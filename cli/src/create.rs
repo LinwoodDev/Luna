@@ -2,8 +2,9 @@ use std::{fs::File, io::Write};
 
 use anyhow::Context;
 use luna_api::models::{
-    RepositoryInfo,
+    RepositoryInfo, Resource,
     asset::{Asset, Author},
+    validation::{ValidationErrors, validate_resource},
 };
 
 use crate::{CreateAssetArgs, CreateAuthorArgs, CreateCommands, CreateRepositoryArgs};
@@ -69,10 +70,19 @@ pub fn create_repository(args: &CreateRepositoryArgs) -> anyhow::Result<()> {
 }
 
 pub fn create_author(args: &CreateAuthorArgs) -> anyhow::Result<()> {
+    let avatar = args.avatar_url.as_ref().map(|url| Resource {
+        url: url.clone(),
+        sha256: args.avatar_sha256.clone(),
+    });
+    let mut errors = Vec::new();
+    validate_resource("avatar", avatar.as_ref(), &mut errors);
+    if !errors.is_empty() {
+        return Err(ValidationErrors::new(errors).into());
+    }
     let author = Author {
         name: args.name.clone(),
         display_name: args.display_name.clone(),
-        avatar_url: args.avatar_url.clone(),
+        avatar,
         description: args.description.clone(),
         email: args.email.clone(),
         links: args.links.clone(),

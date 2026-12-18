@@ -10,10 +10,10 @@ To make the waves heavier, increase the stroke width inside the SVG pattern. The
 """
 categories = ["Patterns"]
 license = "CC0-1.0"
-thumbnail_url = "./content/codedoctor/assets/another-testasset/another-testasset.svg"
-preview_urls = [
-  "./content/codedoctor/assets/another-testasset/another-testasset.svg",
-  "./content/codedoctor/assets/another-testasset/journal.svg",
+thumbnail = { path = "./content/codedoctor/assets/another-testasset/another-testasset.svg" }
+previews = [
+  { path = "./content/codedoctor/assets/another-testasset/another-testasset.svg" },
+  { path = "./content/codedoctor/assets/another-testasset/journal.svg" },
 ]
 previous_versions = []
 

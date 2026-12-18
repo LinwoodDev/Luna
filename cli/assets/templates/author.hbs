@@ -2,7 +2,7 @@
 <div class="asset-catalog">
     <section class="author-profile col gap-sm" aria-label="Author profile">
         <div class="row align-center gap-sm">
-            {{> components/icon.hbs image=author.avatar_url title=(display author) key=author.name}}
+            {{> components/icon.hbs image=author.avatar.url title=(display author) key=author.name}}
             <div class="flex">
                 <h1 class="m-none">{{display author}}</h1>
                 {{#if author.display_name}}<span>@{{author.name}}</span>{{/if}}
@@ -24,7 +24,7 @@
         <h2 class="m-none mb-sm">Published assets ({{len assets}})</h2>
         <ul class="col gap-sm p-none">
             {{#each assets}}
-            {{> components/item.hbs href=(concat author "/" name "/") title=(display this) description=summary key=id image=thumbnail_url detail=(concat "Version " current_version.name) }}
+            {{> components/item.hbs href=(concat author "/" name "/") title=(display this) description=summary key=id image=thumbnail.url detail=(concat "Version " current_version.name) }}
             {{else}}
             <li class="card paper">No assets found.</li>
             {{/each}}

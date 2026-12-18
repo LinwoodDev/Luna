@@ -90,9 +90,12 @@ struct CreateAuthorArgs {
     /// The display name of the author.
     #[arg(short = 'n', long)]
     display_name: Option<String>,
-    /// The avatar URL of the author.
+    /// Avatar URL or local path relative to the registry root.
     #[arg(short, long)]
     avatar_url: Option<String>,
+    /// SHA-256 of the avatar. Required for HTTP(S) URLs.
+    #[arg(long, requires = "avatar_url")]
+    avatar_sha256: Option<String>,
     /// The description of the author.
     #[arg(short, long)]
     description: Option<String>,

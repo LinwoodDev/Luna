@@ -2,8 +2,8 @@ use std::collections::HashSet;
 use std::error::Error;
 use std::fmt::{Display, Formatter};
 
-use super::RepositoryData;
 use super::asset::{Asset, Version};
+use super::{RepositoryData, Resource, is_remote};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ValidationError {
@@ -62,7 +62,7 @@ pub fn validate_repository(data: &RepositoryData) -> Result<(), ValidationErrors
     }
     require_name("name", &data.info.name, &mut errors);
 
-    validate_optional_urlish("logo_url", data.info.logo_url.as_deref(), &mut errors);
+    validate_resource("logo", data.info.logo.as_ref(), &mut errors);
     if let Some(color) = &data.info.accent_color
         && !(color.len() == 7
             && color.starts_with('#')
@@ -84,9 +84,9 @@ pub fn validate_repository(data: &RepositoryData) -> Result<(), ValidationErrors
                 format!("duplicate author {:?}", author.name),
             ));
         }
-        validate_optional_urlish(
-            format!("{path}.avatar_url"),
-            author.avatar_url.as_deref(),
+        validate_resource(
+            format!("{path}.avatar"),
+            author.avatar.as_ref(),
             &mut errors,
         );
         for (link_index, link) in author.links.iter().enumerate() {
@@ -148,14 +148,14 @@ fn validate_asset(
         ));
     }
 
-    validate_optional_urlish(
-        format!("{path}.thumbnail_url"),
-        asset.thumbnail_url.as_deref(),
+    validate_resource(
+        format!("{path}.thumbnail"),
+        asset.thumbnail.as_ref(),
         errors,
     );
-    if let Some(urls) = &asset.preview_urls {
+    if let Some(urls) = &asset.previews {
         for (index, url) in urls.iter().enumerate() {
-            validate_urlish(format!("{path}.preview_urls[{index}]"), url, errors);
+            validate_resource(format!("{path}.previews[{index}]"), Some(url), errors);
         }
     }
     validate_optional_urlish(format!("{path}.sponsor"), asset.sponsor.as_deref(), errors);
@@ -181,7 +181,7 @@ fn validate_asset(
 
 fn validate_version(version: &Version, path: &str, errors: &mut Vec<ValidationError>) {
     require_name(format!("{path}.name"), &version.name, errors);
-    validate_urlish(
+    validate_location(
         format!("{path}.download_url"),
         &version.download_url,
         errors,
@@ -207,6 +207,41 @@ fn validate_optional_urlish(
         return;
     };
     validate_urlish(path, value, errors);
+}
+
+pub fn validate_resource(
+    path: impl Into<String>,
+    resource: Option<&Resource>,
+    errors: &mut Vec<ValidationError>,
+) {
+    let Some(resource) = resource else { return };
+    let path = path.into();
+    validate_location(format!("{path}.url"), &resource.url, errors);
+    if let Some(hash) = &resource.sha256 {
+        validate_hash(format!("{path}.sha256"), hash, 64, errors);
+    } else if is_remote(&resource.url) {
+        errors.push(ValidationError::new(
+            format!("{path}.sha256"),
+            "required for remote images",
+        ));
+    }
+}
+
+fn validate_location(path: String, value: &str, errors: &mut Vec<ValidationError>) {
+    let valid = if is_remote(value) {
+        value
+            .split_once("://")
+            .is_some_and(|(_, rest)| !rest.is_empty() && !rest.starts_with(['/', '?', '#']))
+    } else {
+        !value.is_empty() && !value.starts_with("//") && !value.contains([':', '?', '#'])
+    };
+    if !valid || value.contains('\\') || value.chars().any(|c| c.is_whitespace() || c.is_control())
+    {
+        errors.push(ValidationError::new(
+            path,
+            "expected an HTTP(S) URL or local path without whitespace",
+        ));
+    }
 }
 
 fn validate_urlish(path: impl Into<String>, value: &str, errors: &mut Vec<ValidationError>) {

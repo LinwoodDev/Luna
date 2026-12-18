@@ -8,7 +8,7 @@ use std::{
 };
 
 use handlebars::handlebars_helper;
-use luna_api::models::{RepositoryData, asset::Version};
+use luna_api::models::{RepositoryData, Resource, asset::Version, is_remote};
 use luna_generator::{route::LunaRouter, template::handlebars::HandlebarsTemplateEngine};
 use rust_embed::RustEmbed;
 use serde_json::{Map, Value, json};
@@ -194,31 +194,26 @@ fn bundle_assets(
     output: &Path,
     strategy: &BundleStrategy,
 ) -> Result<(), DocsError> {
-    if let Some(url) = &data.info.logo_url {
-        let path = format!("assets/images/logo.{}", get_extension(url));
-        data.info.logo_url = Some(download_asset(url, output, &path, None)?);
+    let bundle_image = |image: &mut Resource, stem: &str| -> Result<(), DocsError> {
+        let path = format!("assets/images/{stem}.{}", get_extension(&image.url));
+        image.url = download_asset(&image.url, output, &path, image.sha256.as_deref())?;
+        Ok(())
+    };
+    if let Some(logo) = &mut data.info.logo {
+        bundle_image(logo, "logo")?;
     }
-    // Bundle Authors
     for author in &mut data.authors {
-        if let Some(url) = &author.avatar_url {
-            let ext = get_extension(url);
-            let rel_path = format!("assets/images/authors/{}.{}", author.name, ext);
-            author.avatar_url = Some(download_asset(url, output, &rel_path, None)?);
+        if let Some(avatar) = &mut author.avatar {
+            bundle_image(avatar, &format!("authors/{}", author.name))?;
         }
     }
-
-    // Bundle Assets
     for asset in &mut data.assets {
-        if let Some(url) = &asset.thumbnail_url {
-            let ext = get_extension(url);
-            let rel_path = format!("assets/images/assets/{}_thumbnail.{}", asset.id, ext);
-            asset.thumbnail_url = Some(download_asset(url, output, &rel_path, None)?);
+        if let Some(thumbnail) = &mut asset.thumbnail {
+            bundle_image(thumbnail, &format!("assets/{}_thumbnail", asset.id))?;
         }
-        if let Some(urls) = &mut asset.preview_urls {
-            for (i, url) in urls.iter_mut().enumerate() {
-                let ext = get_extension(url);
-                let rel_path = format!("assets/images/assets/{}_preview_{}.{}", asset.id, i, ext);
-                *url = download_asset(url, output, &rel_path, None)?;
+        if let Some(previews) = &mut asset.previews {
+            for (i, preview) in previews.iter_mut().enumerate() {
+                bundle_image(preview, &format!("assets/{}_preview_{i}", asset.id))?;
             }
         }
 
@@ -254,6 +249,7 @@ fn download_asset(
     let target_path = output_root.join(rel_path);
 
     if let Some(expected) = expected_sha256
+        && is_remote(url)
         && target_path.exists()
         && calculate_sha256(&target_path).is_ok_and(|actual| actual.eq_ignore_ascii_case(expected))
     {
@@ -264,8 +260,10 @@ fn download_asset(
         fs::create_dir_all(parent)?;
     }
 
-    // Check if it's a remote URL
-    if url.starts_with("http") {
+    let same_file = !is_remote(url)
+        && target_path.exists()
+        && fs::canonicalize(url)? == fs::canonicalize(&target_path)?;
+    if is_remote(url) {
         let response = reqwest::blocking::Client::builder()
             .timeout(std::time::Duration::from_secs(60))
             .build()?
@@ -275,16 +273,17 @@ fn download_asset(
         let content = response.bytes()?;
         let mut file = fs::File::create(&target_path)?;
         file.write_all(&content)?;
-    } else {
-        let src_path = Path::new(url);
-        fs::copy(src_path, &target_path)?;
+    } else if !same_file {
+        fs::copy(url, &target_path)?;
     }
 
     // Verify after download if checksum provided
     if let Some(expected) = expected_sha256 {
         let actual = calculate_sha256(&target_path)?;
         if !actual.eq_ignore_ascii_case(expected) {
-            fs::remove_file(&target_path)?;
+            if !same_file {
+                fs::remove_file(&target_path)?;
+            }
             return Err(DocsError::ChecksumMismatch {
                 path: rel_path.to_string(),
                 expected: expected.to_string(),
@@ -631,7 +630,7 @@ pub fn generate_docs(
         asset_context.insert("asset".to_string(), json!(asset));
         let context = &Value::Object(asset_context);
         let images = asset
-            .preview_urls
+            .previews
             .as_ref()
             .filter(|urls| !urls.is_empty())
             .map(|_| "images");

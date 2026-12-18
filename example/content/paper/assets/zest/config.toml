@@ -12,8 +12,8 @@ Use deep green for the main outline and orange for the point you want readers to
 """
 categories = ["Palettes"]
 license = "CC0-1.0"
-thumbnail_url = "./content/paper/assets/zest/zest.svg"
-preview_urls = ["./content/paper/assets/zest/zest.svg"]
+thumbnail = { path = "./content/paper/assets/zest/zest.svg" }
+previews = [{ path = "./content/paper/assets/zest/zest.svg" }]
 previous_versions = []
 
 [current_version]
