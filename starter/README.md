@@ -8,11 +8,10 @@ Install the current Luna CLI using the [installation guide](https://luna.linwood
 
 ```sh
 luna_cli check
-luna_cli build --bundle all
 luna_cli preview
 ```
 
-Open http://localhost:8000. The generated site and its bundled JSON index are in `output/docs/`. `output/index.json` contains the original download URLs; publish `output/docs/` when bundling files.
+Open http://localhost:8000. Restart the preview after edits. Run `luna_cli build --bundle all` to save the site and its bundled JSON index in `output/docs/`. `output/index.json` contains the original download URLs; publish `output/docs/` when bundling files.
 
 Edit `config.toml` to set your registry name and summary. The sample is in `content/example/`; remove that directory when your own assets are ready. Sample content is available under CC0-1.0. Choose and document a license for your own assets.
 

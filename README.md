@@ -38,7 +38,6 @@ Luna builds a searchable asset library and a versioned JSON index from TOML file
 luna_cli init --path my-registry --name "My registry"
 cd my-registry
 luna_cli check
-luna_cli build --bundle all
 luna_cli preview
 ```
 
@@ -56,7 +55,7 @@ Pack downloads are planned for [Linwood Setonix](https://setonix.linwood.dev) an
   - [x] Avatars
   - [x] Asset downloads
 - [x] Filtering
-- [ ] Sorting
+- [x] Sorting
 - [x] Site customization
   - [x] Custom templates
   - [x] Custom navbar links

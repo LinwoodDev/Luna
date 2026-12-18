@@ -22,7 +22,6 @@ The `dev` image follows development builds. Use a release tag containing these f
 luna_cli init --path my-registry --name "My registry"
 cd my-registry
 luna_cli check
-luna_cli build --bundle all
 luna_cli preview
 ```
 
@@ -101,8 +100,16 @@ The default build and `--bundle all` verify each supplied image digest before pu
 
 ```sh
 luna_cli check
-luna_cli build --bundle all
 luna_cli preview
+```
+
+`preview` builds a fresh temporary site on startup. Restart it after edits. By default it bundles all images and versions. Use `luna_cli preview --bundle images` to skip version downloads or `luna_cli preview --bundle none` to work offline.
+
+To save a site for publishing and inspect those exact files, run
+
+```sh
+luna_cli build --bundle all
+luna_cli preview output/docs
 ```
 
 `check` validates metadata, names, URLs, and digest format. It does not download files. `build --bundle all` also downloads or copies files and verifies the actual bytes. Missing files, HTTP errors, and checksum mismatches fail the build. Image bundling also fails if a referenced image cannot be fetched. `--bundle none` builds without fetching files, which is useful when working offline, but does not verify downloads.

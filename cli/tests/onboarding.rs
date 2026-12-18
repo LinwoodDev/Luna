@@ -424,3 +424,73 @@ fn rejects_remote_image_with_wrong_bytes() {
             .exists()
     );
 }
+
+#[test]
+fn preview_uses_current_sources_unless_given_a_directory() {
+    use std::io::{BufRead, BufReader};
+    use std::process::Stdio;
+
+    let registry = Registry::new();
+    registry.ok(&["init"]);
+    registry.ok(&["build"]);
+    let saved = registry.file("output/docs/index.json");
+    fs::write(&saved, "stale").unwrap();
+    fs::write(registry.file("output/docs/removed.html"), "obsolete").unwrap();
+    let config = registry.file("content/example/assets/hello/config.toml");
+    let original = fs::read_to_string(&config).unwrap();
+    fs::write(config, format!("thumbnail_url = \"./new.svg\"\n{original}")).unwrap();
+    fs::write(registry.file("new.svg"), "<svg/>").unwrap();
+
+    let client = reqwest::blocking::Client::builder()
+        .no_proxy()
+        .build()
+        .unwrap();
+    for explicit in [false, true] {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_luna_cli"));
+        command
+            .current_dir(&registry.0)
+            .args(["preview", "--port", "0"])
+            .env("TMPDIR", &registry.0)
+            .env("TMP", &registry.0)
+            .stdout(Stdio::piped());
+        if explicit {
+            command.arg("output/docs");
+        }
+        let mut server = command.spawn().unwrap();
+        let mut line = String::new();
+        BufReader::new(server.stdout.take().unwrap())
+            .read_line(&mut line)
+            .unwrap();
+        let base = line
+            .trim()
+            .strip_prefix("Listening on ")
+            .unwrap()
+            .replace("localhost", "127.0.0.1");
+        let index = client.get(format!("{base}/index.json")).send();
+        let removed = client.get(format!("{base}/removed.html")).send();
+        let index = index.map(|r| (r.headers().clone(), r.text()));
+        let revalidated = index.as_ref().ok().and_then(|(headers, _)| {
+            client
+                .get(format!("{base}/index.json"))
+                .header("If-Modified-Since", headers.get("last-modified")?)
+                .send()
+                .ok()
+        });
+        server.kill().unwrap();
+        server.wait().unwrap();
+        let (headers, body) = index.unwrap();
+        assert_eq!(headers["cache-control"], "no-cache");
+        let revalidated = revalidated.unwrap();
+        assert_eq!(revalidated.status(), 304);
+        assert!(revalidated.bytes().unwrap().is_empty());
+        let body = body.unwrap();
+        if explicit {
+            assert_eq!(body, "stale");
+            assert_eq!(removed.unwrap().status(), 200);
+        } else {
+            assert!(body.contains("hello_thumbnail.svg"));
+            assert_eq!(removed.unwrap().status(), 404);
+        }
+        assert_eq!(fs::read_to_string(&saved).unwrap(), "stale");
+    }
+}

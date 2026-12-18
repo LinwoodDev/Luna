@@ -52,7 +52,7 @@ enum Commands {
     Docs(DocsArgs),
     /// Generate an index file and documentation
     Build(DocsArgs),
-    /// Preview the generated documentation
+    /// Build a fresh temporary preview or serve an existing site
     Preview(PreviewArgs),
 }
 
@@ -159,9 +159,14 @@ struct RepositoryPathArgs {
 
 #[derive(Args)]
 struct PreviewArgs {
-    /// The path where the docs are generated.
-    #[arg(default_value = "output/docs")]
-    path: String,
+    /// Serve this directory as-is instead of rebuilding the current registry.
+    path: Option<std::path::PathBuf>,
+    /// Files to bundle in the temporary preview.
+    #[arg(long, value_enum, default_value_t = docs::BundleStrategy::All, conflicts_with = "path")]
+    bundle: docs::BundleStrategy,
+    /// Optional template and public file overrides for the temporary preview.
+    #[arg(long, conflicts_with = "path")]
+    custom_root: Option<String>,
     /// The port to serve on.
     #[arg(short, long, default_value_t = 8000)]
     port: u16,
@@ -251,7 +256,7 @@ fn main() -> Result<()> {
                 args.base_path.to_owned(),
             )?;
         }
-        Commands::Preview(args) => preview(args.path.to_owned(), args.port)?,
+        Commands::Preview(args) => preview(args)?,
         Commands::Index { args, path } => {
             let index_content = std::fs::read_to_string(path)
                 .with_context(|| format!("Could not read index file {path}"))?;
@@ -332,12 +337,7 @@ fn generate(path: String) -> Result<()> {
         std::fs::create_dir_all(parent).context("Could not create directory")?;
     }
 
-    let directory = directory::RepositoryDirectory::default();
-    let data = directory
-        .generate_index()
-        .context("Error while generating index")?;
-    data.validate().context("Repository validation failed")?;
-
+    let data = current_registry()?;
     let mut file = File::create(&path).context("Cannot create file")?;
     let json = data.to_index().context("Could not generate json")?;
     file.write_all(json.as_ref())
@@ -361,15 +361,61 @@ fn check(path: String) -> Result<()> {
     Ok(())
 }
 
-fn preview(path: String, port: u16) -> Result<()> {
+fn current_registry() -> Result<RepositoryData> {
+    let directory = directory::RepositoryDirectory::default();
+    let data = directory
+        .generate_index()
+        .context("Error while generating index")?;
+    data.validate().context("Repository validation failed")?;
+
+    Ok(data)
+}
+
+fn preview(args: &PreviewArgs) -> Result<()> {
+    use axum::http::{HeaderValue, header::CACHE_CONTROL};
+
+    // Keep the temporary directory alive until the server shuts down.
+    let site;
+    let path = if let Some(path) = args.path.clone() {
+        path
+    } else {
+        let data = current_registry()?;
+        site = tempfile::tempdir()?;
+        let output = site.path().to_str().context("Invalid temporary path")?;
+        docs::generate_docs(
+            &data,
+            output.to_owned(),
+            20,
+            args.bundle.clone(),
+            args.custom_root.clone(),
+            "/",
+        )
+        .context("Could not build preview")?;
+        site.path().to_owned()
+    };
     let rt = tokio::runtime::Runtime::new()?;
     rt.block_on(async {
-        let app = axum::Router::new().fallback_service(tower_http::services::ServeDir::new(path));
-        let addr = std::net::SocketAddr::from(([0, 0, 0, 0], port));
-        println!("Listening on http://localhost:{}", port);
+        let app = axum::Router::new()
+            .fallback_service(tower_http::services::ServeDir::new(path))
+            .layer(axum::middleware::map_response(
+                |mut response: axum::response::Response| async move {
+                    response
+                        .headers_mut()
+                        .insert(CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+                    response
+                },
+            ));
+        let addr = std::net::SocketAddr::from(([0, 0, 0, 0], args.port));
         let listener = tokio::net::TcpListener::bind(addr).await?;
-        axum::serve(listener, app).await?;
-        Ok::<(), anyhow::Error>(())
-    })?;
-    Ok(())
+        println!(
+            "Listening on http://localhost:{}",
+            listener.local_addr()?.port()
+        );
+        axum::serve(listener, app)
+            .with_graceful_shutdown(async {
+                let _ = tokio::signal::ctrl_c().await;
+            })
+            .await?;
+        Ok(())
+    })
 }

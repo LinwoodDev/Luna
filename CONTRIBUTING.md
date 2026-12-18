@@ -18,7 +18,6 @@ Try a [development build](https://luna.linwood.dev/community/nightly/) in an emp
 luna_cli init --path my-library
 cd my-library
 luna_cli check
-luna_cli build --bundle all
 luna_cli preview
 ```
 
@@ -54,12 +53,11 @@ cargo build --workspace --all-features --locked
 
 ### Preview a library
 
-Rebuild the CLI after changing templates or styles. The example includes local SVG files. Bundle them to test previews and verified downloads offline.
+Rebuild the CLI after changing templates or styles. The example includes local SVG files. The preview bundles them on startup. Restart it after edits.
 
 ```sh
 cd example
 ../target/debug/luna_cli check
-../target/debug/luna_cli build --bundle all
 ../target/debug/luna_cli preview
 ```
 

@@ -1,51 +1,3 @@
-/**
- * Fetch with Cache API + conditional GET, but
- * fall back to a plain fetch() if anything blows up.
- *
- * @param {string|Request} input
- * @param {string} cacheName
- * @returns {Promise<Response>}
- */
-async function fetchCached(input, cacheName = "fetch-cache") {
-  // If Cache API isn’t there, or you’re not on HTTPS/localhost, skip smart logic
-  if (!("caches" in window)) {
-    console.warn("Cache API not available, falling back to plain fetch");
-    return fetch(input);
-  }
-
-  try {
-    const req = input instanceof Request ? input.clone() : new Request(input);
-    const cache = await caches.open(cacheName);
-    const cached = await cache.match(req);
-
-    // Build conditional headers
-    const headers = new Headers();
-    if (cached) {
-      const etag = cached.headers.get("ETag");
-      const lastMod = cached.headers.get("Last-Modified");
-      if (etag) headers.set("If-None-Match", etag);
-      if (lastMod) headers.set("If-Modified-Since", lastMod);
-    }
-
-    // One round‑trip: either 304 or fresh body
-    const networkResponse = await fetch(req, { headers });
-    if (networkResponse.status === 304 && cached) {
-      return cached.clone();
-    }
-
-    // On 200–299, update cache
-    if (networkResponse.ok) {
-      cache.put(req, networkResponse.clone()).catch(() => {
-        /* swallow */
-      });
-    }
-    return networkResponse;
-  } catch (err) {
-    console.warn("fetchCached failed, falling back to plain fetch", err);
-    return fetch(input);
-  }
-}
-
 function renderCategories(allCategories, included, excluded, onUpdate) {
   const container = document.getElementById("search-categories");
   if (!container) return;
@@ -309,7 +261,8 @@ export async function initSearch() {
   }
 
   try {
-    const res = await fetchCached("index.json");
+    // Revalidate the browser's cached index with ETag or Last-Modified.
+    const res = await fetch("index.json", { cache: "no-cache" });
     if (!res.ok) throw new Error(`The registry returned HTTP ${res.status}.`);
     const data = await res.json();
     if (!searchInput.isConnected) return;

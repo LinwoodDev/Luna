@@ -25,7 +25,11 @@ if (window.navigation && "intercept" in NavigateEvent.prototype) {
       const request = fetch(new URL(key, location.origin)).then(async response => {
         if (!response.ok || response.redirected ||
             !response.headers.get("content-type")?.includes("text/html")) return null;
-        return response.text();
+        const html = await response.text();
+        if (/\bno-(cache|store)\b/i.test(response.headers.get("cache-control")) && pages.get(key) === request) {
+          pages.delete(key);
+        }
+        return html;
       }).catch(() => null);
       pages.set(key, request);
       request.then(html => {
