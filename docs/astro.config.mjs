@@ -19,6 +19,18 @@ export default defineConfig({
         baseUrl: "https://github.com/LinwoodDev/Luna/edit/develop/docs/",
       },
       title: "Linwood Luna",
+      description: "Build a searchable asset library and a versioned JSON index from TOML files with Luna, a static registry generator.",
+      head: [
+        {
+          tag: "meta",
+          attrs: { property: "og:image", content: "https://luna.linwood.dev/img/logo.png" },
+        },
+        {
+          tag: "meta",
+          attrs: { property: "og:image:alt", content: "Linwood Luna logo" },
+        },
+        { tag: "meta", attrs: { name: "twitter:card", content: "summary" } },
+      ],
       customCss: [
         "./src/styles/custom.scss",
       ],
@@ -35,7 +47,6 @@ export default defineConfig({
       ],
       components: {
         Head: "./src/components/Head.astro",
-        Footer: "./src/components/Footer.astro",
       },
       sidebar: [
         {

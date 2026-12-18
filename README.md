@@ -4,10 +4,10 @@
 
 # Luna
 
-> WIP: Lightweight Universal Networked Assets
+> Lightweight Universal Networked Assets
 
-[![Latest release)](https://img.shields.io/github/v/release/LinwoodDev/Luna?color=F0DEAE&style=for-the-badge&logo=github&logoColor=F0DEAE)](https://github.com/LinwoodDev/Luna/releases)
-[![GitHub License badge](https://img.shields.io/github/license/LinwoodDev/Luna?color=F0DEAE&style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjZjBkZWFlIiB2aWV3Qm94PSIwIDAgMjU2IDI1NiI%2BPHJlY3Qgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIGZpbGw9Im5vbmUiPjwvcmVjdD48cmVjdCB4PSIzMiIgeT0iNDgiIHdpZHRoPSIxOTIiIGhlaWdodD0iMTYwIiByeD0iOCIgc3Ryb2tlLXdpZHRoPSIxNiIgc3Ryb2tlPSIjZjBkZWFlIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiPjwvcmVjdD48bGluZSB4MT0iNzYiIHkxPSI5NiIgeDI9IjE4MCIgeTI9Ijk2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmMGRlYWUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxNiI%2BPC9saW5lPjxsaW5lIHgxPSI3NiIgeTE9IjEyOCIgeDI9IjE4MCIgeTI9IjEyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjBkZWFlIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMTYiPjwvbGluZT48bGluZSB4MT0iNzYiIHkxPSIxNjAiIHgyPSIxODAiIHkyPSIxNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ViYmYwZGVhZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjE2Ij48L2xpbmU%2BPC9zdmc%2B)](https://github.com/LinwoodDev/Luna/blob/main/LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/LinwoodDev/Luna?color=F0DEAE&style=for-the-badge&logo=github&logoColor=F0DEAE)](https://github.com/LinwoodDev/Luna/releases)
+[![GitHub License badge](https://img.shields.io/github/license/LinwoodDev/Luna?color=F0DEAE&style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjZjBkZWFlIiB2aWV3Qm94PSIwIDAgMjU2IDI1NiI%2BPHJlY3Qgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIGZpbGw9Im5vbmUiPjwvcmVjdD48cmVjdCB4PSIzMiIgeT0iNDgiIHdpZHRoPSIxOTIiIGhlaWdodD0iMTYwIiByeD0iOCIgc3Ryb2tlLXdpZHRoPSIxNiIgc3Ryb2tlPSIjZjBkZWFlIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiPjwvcmVjdD48bGluZSB4MT0iNzYiIHkxPSI5NiIgeDI9IjE4MCIgeTI9Ijk2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmMGRlYWUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxNiI%2BPC9saW5lPjxsaW5lIHgxPSI3NiIgeTE9IjEyOCIgeDI9IjE4MCIgeTI9IjEyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjBkZWFlIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMTYiPjwvbGluZT48bGluZSB4MT0iNzYiIHkxPSIxNjAiIHgyPSIxODAiIHkyPSIxNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ViYmYwZGVhZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjE2Ij48L2xpbmU%2BPC9zdmc%2B)](https://github.com/LinwoodDev/Luna/blob/develop/LICENSE)
 [![GitHub Repo stars](https://img.shields.io/github/stars/LinwoodDev/Luna?color=F0DEAE&logo=github&logoColor=F0DEAE&style=for-the-badge)](https://github.com/LinwoodDev/Luna)
 [![Matrix badge](https://img.shields.io/matrix/linwood:matrix.org?style=for-the-badge&color=F0DEAE&logo=matrix&logoColor=F0DEAE&label=Matrix)](https://linwood.dev/matrix)
 [![Discord badge](https://img.shields.io/discord/735424757142519848?style=for-the-badge&color=F0DEAE&logo=discord&logoColor=F0DEAE&label=Discord)](https://discord.linwood.dev)
@@ -15,10 +15,10 @@
 </div>
 
 <p align="center">
-    <a href="http://luna.linwood.dev"><b>Website</b></a> •
-    <a href="http://luna.linwood.dev/downloads"><b>Download</b></a> •
+    <a href="https://luna.linwood.dev/"><b>Website</b></a> •
+    <a href="https://luna.linwood.dev/downloads/"><b>Download</b></a> •
     <a href="https://linwood.dev/matrix"><b>Matrix</b></a> •
-    <a href="https://go.linwood.dev/discord"><b>Discord</b></a> •
+    <a href="https://linwood.dev/discord"><b>Discord</b></a> •
     <a href="https://floss.social/@linwood"><b>Mastodon</b></a> •
     <a href="https://bsky.app/profile/linwood.dev"><b>Bluesky</b></a> •
     <a href="CONTRIBUTING.md"><b>Contribute</b></a>
@@ -26,14 +26,13 @@
 
 ---
 
-**This project is still in development and not ready for production use. Please join the matrix or discord server for updates!**
+Luna builds a searchable asset library and a versioned JSON index from TOML files. Publish both on any static host. Visitors can browse previews and download files, and apps can read the [JSON index](https://luna.linwood.dev/docs/v1/api/) directly.
 
-Luna stands for **Lightweight Universal Networked Assets**.
-
-It is a static asset registry generator: you store asset metadata in TOML, Luna builds a versioned JSON index and an optional browsable documentation website. Apps can consume the index without a backend, login system, or custom server.
-Read more in the [documentation](https://luna.linwood.dev/docs/v1/intro).
+**Luna is still in development.** The API may change before the first stable release. Avoid production use for now.
 
 ## Create your own registry
+
+[Install the Luna CLI](https://luna.linwood.dev/downloads/) or [explore the demo library](https://demo.luna.linwood.dev/).
 
 ```sh
 luna_cli init --path my-registry --name "My registry"
@@ -45,34 +44,24 @@ luna_cli preview
 
 The starter includes a working example, contribution guide, issue forms, a PR template, automatic validation, and GitHub Pages publishing. Follow the [getting started guide](https://luna.linwood.dev/docs/v1/getting-started/) for installation, adding assets, and enabling Pages and required checks. The executable is named `luna_cli`.
 
-## Official Apps
+## App integrations
 
-Planned:
+Pack downloads are planned for [Linwood Setonix](https://setonix.linwood.dev) and [Linwood Butterfly](https://butterfly.linwood.dev). To integrate Luna into your own app, see the [API reference](https://luna.linwood.dev/docs/v1/api/).
 
-- [Linwood Setonix](https://setonix.linwood.dev) to download packs
-- [Linwood Butterfly](https://butterfly.linwood.dev) to download packs
-
-*but you can just implement the api in your own app!*
-
-## Current Status
-
-The basic CLI with the basic API and website is functional.
-The API is not yet stable, but the CLI is usable.
-
-Current todos:
+## Feature status
 
 - [x] Repository validation (`luna_cli check` / `luna_cli validate`)
 - [x] JSON Schema output (`luna_cli schema`)
-- [x] Implement a bundling system to host assets in the docs
+- [x] Bundle files with the generated site
   - [x] Avatars
-  - [x] Asset items
+  - [x] Asset downloads
 - [x] Filtering
 - [ ] Sorting
-- [x] More customization options
+- [x] Site customization
   - [x] Custom templates
   - [x] Custom navbar links
 - [x] Categories
-- [ ] More language library support
+- [ ] Client libraries
   - [ ] Dart
 
 ---
@@ -118,6 +107,7 @@ Only files you provide are overridden; all other files still use Luna defaults.
 - `generator/`: Rust static site and template library.
 - `cli/`: command-line application and embedded website assets.
 - `docs/`: Astro and Starlight documentation using shared Linwood styles.
+- `starter/`: registry template used by `luna_cli init`.
 - `example/`: sample asset repository for testing the CLI.
 - `.github/workflows/`: Rust quality checks, release builds and demo generation, documentation, and Docker builds.
 
@@ -131,10 +121,9 @@ cargo test --workspace --all-features --locked
 
 ## Contributing
 
-We are happy to see that you are interested in contributing to Luna.
-To get started, visit [the contributing guide](CONTRIBUTING.md).
+To report bugs, test development builds or improve the docs, see [the contributing guide](CONTRIBUTING.md).
 
 ## License
 
 The code is open source and licensed under the [Apache-2.0](./LICENSE) license.
-All content in `docs/` are licensed under the [CC-BY-SA-4.0](./BRANDING_LICENSE) license.
+Content in `docs/` is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

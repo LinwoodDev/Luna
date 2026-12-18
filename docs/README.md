@@ -6,7 +6,8 @@ The documentation uses Astro and Starlight. Shared Linwood styling, fonts, searc
 
 - `src/content/docs/`: Markdown and MDX pages, including versioned guides in `docs/v1/`.
 - `src/content.config.ts`: shared Starlight content collection.
-- `src/components/`: Luna's PWA head, footer, and shared download button wrapper.
+- `src/assets/img/homepage/`: screenshots of the catalog and Alpine pages generated from `example/`.
+- `src/components/`: Luna's PWA head and shared download button wrapper. The Linwood plugin provides the footer.
 - `src/styles/custom.scss`: Luna's colors and local styles.
 - `public/`: logos and static assets.
 - `astro.config.mjs`: navigation, integrations, and the PWA configuration.

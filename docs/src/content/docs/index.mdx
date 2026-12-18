@@ -1,44 +1,78 @@
 ---
 title: Linwood Luna
-description: Lightweight Universal Networked Assets
+head:
+  - tag: title
+    content: Linwood Luna | Static asset registry generator
 template: splash
 hero:
-  tagline: Lightweight Universal Networked Assets
+  tagline: Turn a folder of assets into a searchable website for people and a versioned JSON index for apps.
   image:
     file: /public/img/logo.svg
   actions:
-    - text: Download
+    - text: Create a registry
+      link: /docs/v1/getting-started/
+      icon: rocket
+      variant: primary
+    - text: Explore the demo
+      link: https://demo.luna.linwood.dev
+      icon: external
+      variant: secondary
+    - text: Download Luna
       link: /downloads/
       icon: download
-      variant: primary
-    - text: Getting started
-      link: /docs/v1/intro/
-      icon: document
-    - text: Demo
-      link: https://demo.luna.linwood.dev
-      icon: rocket
       variant: secondary
-    - text: Blog
-      link: https://linwood.dev/luna
-      icon: external
+    - text: Documentation
+      link: /docs/v1/intro/
+      icon: open-book
       variant: secondary
 ---
 
-import { LinkCard, Card, CardGrid } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Landing from '@linwooddev/starlight-style/components/Landing.astro';
+import LandingFeature from '@linwooddev/starlight-style/components/LandingFeature.astro';
+import catalog from '../../assets/img/homepage/catalog.png';
+import alpine from '../../assets/img/homepage/alpine.png';
 
-## Principles
+<Landing>
 
-<CardGrid stagger>
-	<Card title="Statically generated" icon="laptop">
-		You can host the library on any static hosting provider.
-	</Card>
-	<Card title="Universal" icon="puzzle">
-		The library system can be used by any type of assets and can be adjusted to your needs.
-	</Card>
-	<Card title="Simple Interface" icon="pencil">
-		You can use the docs subcommand to generate a frontend documentation for the repository.
-	</Card>
-	<Card title="Open Format" icon="open-book">
-		Generated files are in json and are documented.
-	</Card>
+<LandingFeature
+  image={catalog}
+  alt="The demo catalog lists illustrations, patterns and paper templates with thumbnails, authors and versions."
+>
+
+## Publish a searchable library
+
+Describe each asset in a TOML file alongside your artwork. Luna checks the entries and builds a static site where visitors can search by name or browse by author and category.
+
+[Publish with GitHub Pages](/docs/v1/getting-started/#publish-with-github-pages) or use your own static host.
+
+</LandingFeature>
+
+<LandingFeature
+  image={alpine}
+  alt="The Alpine asset page shows three variations of a mountain illustration and a download for version 1.1.0."
+  reverse
+>
+
+## Show what’s in each download
+
+Add a gallery so visitors can compare variations before downloading. Each asset page keeps previews, release notes and earlier versions together.
+
+Apps can read the same catalog from [the JSON index](/docs/v1/api/) to find assets and check for updates.
+
+</LandingFeature>
+
+<CardGrid>
+  <LinkCard
+    title="Join the community"
+    description="Ask questions, share feedback or help improve Luna."
+    href="/community/"
+  />
+  <LinkCard
+    title="Read the Luna blog"
+    description="Follow releases and updates from the project."
+    href="https://linwood.dev/luna"
+  />
 </CardGrid>
+
+</Landing>
