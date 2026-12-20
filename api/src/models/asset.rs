@@ -6,6 +6,10 @@ use toml::value::Datetime;
 // Path: content/{author}/assets/{name}/config.toml
 #[derive(Debug, Serialize, Deserialize, JsonSchema, Clone, Default)]
 pub struct Asset {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub collection: Option<String>,
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+    pub asset_type: Option<String>,
     pub author: String,
     pub name: String,
     pub id: String,

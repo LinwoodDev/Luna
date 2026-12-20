@@ -4,7 +4,11 @@
     {{#if info.summary}}<p class="subtitle">{{info.summary}}</p>{{/if}}
     {{#if (or assets author_count)}}{{> components/search.hbs }}{{/if}}
 </section>
+{{> components/collections.hbs }}
 {{#if assets}}
+{{#if info.collections}}
+<nav class="library-section browse-links" aria-label="Full catalog"><a class="btn secondary" href="assets.html">All assets ({{asset_count}}) →</a></nav>
+{{else}}
 <section class="library-section">
     <div class="row wrap gap-xs align-center justify-between mb-sm">
         <h2 class="m-none">Assets</h2>
@@ -24,6 +28,7 @@
         {{/each}}
     </ul>
 </section>
+{{/if}}
 {{else}}
 <section class="card paper text-center">
     <h2 class="m-none">No assets yet</h2>

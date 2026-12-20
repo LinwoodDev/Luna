@@ -1,56 +1,52 @@
 {{#> layouts/main.hbs title="Search" active_page="search"}}
-<div class="container mt-md">
-    <h1>Search</h1>
-    <form class="col gap-md mb-xl" method="get" action="search.html" role="search">
-        <section class="col gap-sm">
-            <div class="row gap-xs align-stretch">
-                <input aria-label="Search query" type="search" id="search-input" class="flex m-none form-control" name="q" placeholder="Search…" autofocus>
-                <button type="submit" class="btn primary">Search</button>
+<section class="library-section library-search">
+    <h1 class="m-none">{{#if info.collections}}Search all collections{{else}}Search the library{{/if}}</h1>
+    <form class="col gap-sm mt-md" method="get" action="search.html" role="search">
+        <div class="row gap-xs align-stretch">
+            <input aria-label="Search query" type="search" id="search-input" class="flex m-none form-control" name="q" placeholder="Search assets and authors…" autofocus>
+            <button type="submit" class="btn primary">Search</button>
+        </div>
+        {{#if info.collections}}
+        <nav class="row wrap gap-xs align-center" id="search-collections" aria-label="Search within a collection">
+            <span>Search within</span>
+            {{#each info.collections}}
+            <a class="btn secondary" href="collections/{{@key}}.html">
+                {{#if icon.url}}<img width="24" height="24" src="{{icon.url}}" alt="">{{/if}}
+                {{name}}
+            </a>
+            {{/each}}
+        </nav>
+        {{/if}}
+        <div class="row wrap gap-sm align-center justify-between">
+            <div class="row gap-xs" role="group" aria-label="Result type">
+                <button class="btn secondary" type="button" data-results="all">All</button>
+                <button class="btn secondary" type="button" data-results="assets">Assets</button>
+                <button class="btn secondary" type="button" data-results="authors">Authors</button>
             </div>
-
-            <div class="row wrap gap-sm align-center">
-                <div class="form-group">
-                    <input type="checkbox" name="authors" id="search-authors" checked>
-                    <label for="search-authors" class="form-label">Authors</label>
-                </div>
-                <div class="form-group">
-                    <input type="checkbox" name="assets" id="search-assets" checked>
-                    <label for="search-assets" class="form-label">Assets</label>
-                </div>
-                <select aria-label="Sort by" id="search-sort" name="sort">
-                    <option value="name">Name (A–Z)</option>
-                    <option value="reverse">Name (Z–A)</option>
-                </select>
-                <a class="btn secondary" href="search.html">Reset</a>
+            <select aria-label="Sort by" id="search-sort" name="sort">
+                <option value="name">Name (A–Z)</option>
+                <option value="reverse">Name (Z–A)</option>
+            </select>
+        </div>
+        <details {{#unless category_count}}hidden{{/unless}}>
+            <summary class="bold">Category filters</summary>
+            <div id="search-filters" hidden class="mt-sm">
+                <div id="search-categories"></div>
+                <a class="btn secondary" href="search.html">Reset search</a>
             </div>
-
-            <details {{#unless category_count}}hidden{{/unless}}>
-                <summary class="bold">Category filters</summary>
-                <div id="search-filters" hidden class="mt-sm">
-                    <div id="search-categories" class="col gap-xs"></div>
-                </div>
-            </details>
-        </section>
-
-        <noscript>
-            <p>JavaScript is required to use the search functionality.</p>
-        </noscript>
-            
-        <section id="search-results" hidden aria-live="polite">
-            <div class="row align-center justify-between">
-                <h2>Results</h2>
-                <p id="search-status">Loading...</p>
-            </div>
-            <ul id="search-list" class="col gap-sm p-none">
-                {{> components/item.hbs id="search-item-template" href="#" title="" description="Result description" style="display:none" }}
-            </ul>
-        </section>
-            
-        <section id="search-empty" hidden class="card paper text-center">
-            <h3>Start searching</h3>
-            <p>Enter a search term or select filters to find assets and authors.</p>
-            <a class="btn secondary" href="assets.html">Browse all assets</a>
-        </section>
+        </details>
+        <noscript>JavaScript is required for library search.</noscript>
     </form>
-</div>
+    <section id="search-results" aria-live="polite">
+        <p id="search-status">Loading…</p>
+        <ul id="search-list" class="p-none">
+            {{> components/item.hbs id="search-item-template" href="#" title="" description="Result description" style="display:none" }}
+        </ul>
+    </section>
+    <section id="search-empty" hidden class="card paper text-center">
+        <h2>No results found</h2>
+        <p>Try different keywords or reset the filters.</p>
+        <a class="btn secondary" href="search.html">Reset search</a>
+    </section>
+</section>
 {{/layouts/main.hbs}}

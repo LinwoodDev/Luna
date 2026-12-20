@@ -499,3 +499,64 @@ fn preview_uses_current_sources_unless_given_a_directory() {
         assert_eq!(fs::read_to_string(&saved).unwrap(), "stale");
     }
 }
+
+#[test]
+fn collection_links_scope_types_and_encode_categories() {
+    let registry = Registry::new();
+    registry.ok(&["init", "--name", "Demo"]);
+    let root = registry.file("config.toml");
+    let asset = registry.file("content/example/assets/hello/config.toml");
+    fs::write(
+        &root,
+        format!(
+            r#"{}
+[collections.notes]
+name = "Notes"
+[collections.notes.types]
+brush = {{ name = "Pen & Ink", categories = ["A + B"], format = "org.example.brush" }}
+[collections.games]
+name = "Games"
+[collections.games.types]
+pack = {{ name = "Packs", categories = ["Boards"] }}
+"#,
+            fs::read_to_string(&root).unwrap()
+        ),
+    )
+    .unwrap();
+    let original = fs::read_to_string(&asset).unwrap();
+    fs::write(
+        &asset,
+        format!(
+            "collection = \"notes\"\ntype = \"brush\"\n{}",
+            original
+                .replace("license = \"CC0-1.0\"", "")
+                .replace("[\"example\"]", "[\"A + B\"]")
+        ),
+    )
+    .unwrap();
+    registry.ok(&["build", "--base-path", "/library/"]);
+    let read = |file: &str| fs::read_to_string(registry.file("output/docs").join(file)).unwrap();
+    let href = "collections/notes.html?type=brush&amp;category=A+%2B+B";
+    for page in [
+        "collections/notes.html",
+        "example/hello/index.html",
+        "example/hello/download.html",
+    ] {
+        assert!(
+            read(page).contains("collections/notes.html#collection-query"),
+            "{page}"
+        );
+    }
+    assert!(read("collections/notes.html").contains(href));
+    assert!(read("example/hello/index.html").contains(href));
+    assert!(!read("collections/games.html").contains("example/hello/"));
+}
+
+#[test]
+fn published_schema_tracks_the_v1_index() {
+    let published: serde_json::Value = serde_json::from_str(include_str!(
+        "../../docs/public/schemas/index-v1.schema.json"
+    ))
+    .unwrap();
+    assert_eq!(luna_api::models::schema::index_schema(), published);
+}

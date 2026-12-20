@@ -10,6 +10,8 @@ Use deep green for the main outline and orange for the point you want readers to
 
 `#15533E` `#6FA153` `#C1D569` `#F7D564` `#F58842`
 """
+collection = "butterfly"
+type = "pack"
 categories = ["Palettes"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/paper/assets/zest/zest.svg" }

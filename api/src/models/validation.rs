@@ -74,6 +74,35 @@ pub fn validate_repository(data: &RepositoryData) -> Result<(), ValidationErrors
         ));
     }
 
+    for (id, collection) in &data.info.collections {
+        let path = format!("collections.{id}");
+        validate_key(&path, id, &mut errors);
+        require_name(format!("{path}.name"), &collection.name, &mut errors);
+        validate_resource(
+            format!("{path}.icon"),
+            collection.icon.as_ref(),
+            &mut errors,
+        );
+        for (key, kind) in &collection.types {
+            let field = format!("{path}.types.{key}");
+            validate_key(&field, key, &mut errors);
+            require_name(format!("{field}.name"), &kind.name, &mut errors);
+            if let Some(format) = &kind.format
+                && (!format.contains('.') || !format.split('.').all(valid_key))
+            {
+                errors.push(ValidationError::new(
+                    format!("{field}.format"),
+                    "expected a qualified format ID such as org.example.pack",
+                ));
+            }
+            validate_values(
+                &format!("{field}.categories"),
+                &kind.categories,
+                &mut errors,
+            );
+        }
+    }
+
     let mut author_names = HashSet::new();
     for (index, author) in data.authors.iter().enumerate() {
         let path = format!("authors[{index}]");
@@ -99,6 +128,7 @@ pub fn validate_repository(data: &RepositoryData) -> Result<(), ValidationErrors
     for (index, asset) in data.assets.iter().enumerate() {
         let path = format!("assets[{index}]");
         validate_asset(asset, &path, &author_names, &mut errors);
+        validate_classification(&data.info, asset, &path, &mut errors);
         if !asset.id.is_empty() && !asset_ids.insert(asset.id.as_str()) {
             errors.push(ValidationError::new(
                 format!("{path}.id"),
@@ -120,6 +150,78 @@ pub fn validate_repository(data: &RepositoryData) -> Result<(), ValidationErrors
         Ok(())
     } else {
         Err(ValidationErrors::new(errors))
+    }
+}
+
+fn valid_key(key: &str) -> bool {
+    !key.is_empty()
+        && key
+            .bytes()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+        && !key.starts_with('-')
+        && !key.ends_with('-')
+}
+
+fn validate_key(path: &str, key: &str, errors: &mut Vec<ValidationError>) {
+    if !valid_key(key) {
+        errors.push(ValidationError::new(
+            path,
+            "use lowercase ASCII letters, digits and interior hyphens",
+        ));
+    }
+}
+
+fn validate_classification(
+    info: &super::RepositoryInfo,
+    asset: &Asset,
+    path: &str,
+    errors: &mut Vec<ValidationError>,
+) {
+    if asset.collection.is_none() && asset.asset_type.is_none() {
+        return;
+    }
+    let Some(collection) = asset
+        .collection
+        .as_ref()
+        .and_then(|id| info.collections.get(id))
+    else {
+        errors.push(ValidationError::new(
+            format!("{path}.collection"),
+            "expected a configured collection",
+        ));
+        return;
+    };
+    let Some(kind) = asset
+        .asset_type
+        .as_ref()
+        .and_then(|key| collection.types.get(key))
+    else {
+        errors.push(ValidationError::new(
+            format!("{path}.type"),
+            "expected a type from this collection",
+        ));
+        return;
+    };
+    for category in &asset.categories {
+        if !kind.categories.contains(category) {
+            errors.push(ValidationError::new(
+                format!("{path}.categories"),
+                format!("unknown category {category:?} for this type"),
+            ));
+        }
+    }
+}
+
+fn validate_values(path: &str, values: &[String], errors: &mut Vec<ValidationError>) {
+    let mut seen = HashSet::new();
+    for (index, value) in values.iter().enumerate() {
+        require_name(format!("{path}[{index}]"), value, errors);
+        if !seen.insert(value) {
+            errors.push(ValidationError::new(
+                path,
+                format!("duplicate value {value:?}"),
+            ));
+        }
     }
 }
 
@@ -309,6 +411,106 @@ mod tests {
                 ..Default::default()
             }],
             ..Default::default()
+        }
+    }
+
+    #[test]
+    fn validates_collection_types_and_categories() {
+        let mut repo = valid_repository();
+        repo.info.collections.insert(
+            "notes".into(),
+            super::super::Collection {
+                name: "Notes".into(),
+                types: [
+                    (
+                        "pack".into(),
+                        super::super::AssetType {
+                            name: "Custom packs".into(),
+                            format: Some("dev.linwood.butterfly.pack".into()),
+                            categories: vec!["Styles".into()],
+                        },
+                    ),
+                    (
+                        "other".into(),
+                        super::super::AssetType {
+                            name: "Other".into(),
+                            categories: vec!["Paper".into()],
+                            ..Default::default()
+                        },
+                    ),
+                ]
+                .into(),
+                ..Default::default()
+            },
+        );
+        repo.assets[0].asset_type = Some("pack".into());
+        repo.assets[0].categories = vec!["Styles".into()];
+        assert!(repo.validate().is_err());
+        repo.assets[0].collection = Some("notes".into());
+        repo.validate().unwrap();
+        let mut copy = RepositoryData::from_index(&repo.to_index().unwrap()).unwrap();
+        assert_eq!(copy.assets[0].asset_type, repo.assets[0].asset_type);
+        assert_eq!(
+            copy.asset_format(&copy.assets[0]),
+            Some("dev.linwood.butterfly.pack")
+        );
+        copy.assets[0].asset_type = Some("other".into());
+        assert_eq!(copy.asset_format(&copy.assets[0]), None);
+        assert!(copy.validate().is_err());
+        copy.assets[0].asset_type = Some("unknown".into());
+        assert!(copy.validate().is_err());
+        repo.info
+            .collections
+            .insert("../bad".into(), repo.info.collections["notes"].clone());
+        assert!(repo.validate().is_err());
+    }
+
+    #[test]
+    fn format_identity_survives_custom_names_and_new_releases() {
+        for (collection, key, label) in [
+            ("butterfly", "pack", "Packs"),
+            ("school", "resources", "Materialien"),
+        ] {
+            let mut repo = valid_repository();
+            repo.info.collections.insert(
+                collection.into(),
+                super::super::Collection {
+                    name: label.into(),
+                    types: [(
+                        key.into(),
+                        super::super::AssetType {
+                            name: label.into(),
+                            format: Some("dev.linwood.butterfly.pack".into()),
+                            categories: vec!["Styles".into(), "Templates".into()],
+                        },
+                    )]
+                    .into(),
+                    ..Default::default()
+                },
+            );
+            let asset = &mut repo.assets[0];
+            asset.collection = Some(collection.into());
+            asset.asset_type = Some(key.into());
+            asset.categories = vec!["Templates".into(), "Styles".into()];
+            asset.previous_versions.push(asset.current_version.clone());
+            asset.current_version.name = "2.0".into();
+            let index = repo.to_index().unwrap();
+            let copy = RepositoryData::from_index(&index).unwrap();
+            copy.validate().unwrap();
+            assert_eq!(
+                copy.asset_format(&copy.assets[0]),
+                Some("dev.linwood.butterfly.pack")
+            );
+            let kind = repo
+                .info
+                .collections
+                .get_mut(collection)
+                .unwrap()
+                .types
+                .get_mut(key)
+                .unwrap();
+            kind.format = Some("dev.linwood.butterfly.pack ".into());
+            assert!(repo.validate().is_err());
         }
     }
 

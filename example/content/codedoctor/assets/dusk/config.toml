@@ -10,7 +10,9 @@ The skyline preview uses all five colors. Start with peach for the sky, then shi
 
 `#3D325E` `#775582` `#AD6585` `#E68B80` `#FFCB99`
 """
-categories = ["Palettes"]
+collection = "butterfly"
+type = "pack"
+categories = ["Styles", "Palettes"]
 license = "CC0-1.0"
 previews = [
   { path = "./content/codedoctor/assets/dusk/dusk.svg" },

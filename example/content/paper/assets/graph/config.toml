@@ -8,7 +8,9 @@ Plan a room or draw a scale diagram on a **20 × 20 grid**. The gallery shows a 
 
 Print at 100 mm wide for 5 mm squares, keeping the width and height equal.
 """
-categories = ["Paper"]
+collection = "butterfly"
+type = "pack"
+categories = ["Templates"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/paper/assets/graph/graph.svg" }
 previews = [

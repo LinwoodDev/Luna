@@ -1,0 +1,14 @@
+{{#if info.collections}}
+<nav class="library-section collection-links" aria-label="Collections">
+    {{#each info.collections}}
+    <a class="card no-decoration" href="collections/{{@key}}.html">
+        {{#if icon.url}}<img width="56" height="56" alt="" src="{{icon.url}}">{{/if}}
+        <div class="col gap-xs flex">
+            <strong>{{name}}</strong>
+            {{#if summary}}<span>{{summary}}</span>{{/if}}
+        </div>
+        <span aria-hidden="true">→</span>
+    </a>
+    {{/each}}
+</nav>
+{{/if}}

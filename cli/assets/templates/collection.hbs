@@ -1,0 +1,49 @@
+{{#> layouts/main.hbs title=collection.name active_page="assets"}}
+<section class="library-section collection">
+    <header class="row wrap gap-sm align-center justify-between mb-md">
+        {{#if collection.icon.url}}<img width="72" height="72" alt="" src="{{collection.icon.url}}">{{/if}}
+        <div class="flex">
+            <h1 class="m-none">{{collection.name}}</h1>
+            {{#if collection.summary}}<p class="m-none">{{collection.summary}}</p>{{/if}}
+        </div>
+    </header>
+    <div id="collection-filters" hidden>
+        <form class="row gap-xs align-stretch mb-md" role="search" action="{{route_path}}">
+            <input id="collection-query" class="flex m-none form-control" type="search" name="q" aria-label="Search {{collection.name}}" placeholder="Search {{collection.name}}…">
+            <button type="submit" class="btn primary">Search</button>
+        </form>
+        <nav class="row wrap gap-xs align-center" aria-label="Types">
+            <a class="btn secondary" href="{{route_path}}">All types</a>
+            {{#each collection.types}}
+            <a class="btn secondary" data-type="{{@key}}" href="{{../route_path}}?type={{query_value @key}}">{{name}}</a>
+            {{/each}}
+        </nav>
+        {{#each collection.types}}
+        <nav class="row wrap gap-xs align-center mt-sm" data-parent="{{@key}}" aria-label="Categories" hidden>
+            <a class="btn secondary" href="{{../route_path}}?type={{query_value @key}}">All categories</a>
+            {{#each categories}}
+            <a class="btn secondary" data-category="{{this}}" href="{{../../route_path}}?type={{query_value @../key}}&amp;category={{query_value this}}">{{this}}</a>
+            {{/each}}
+        </nav>
+        {{/each}}
+    </div>
+    <p id="collection-count" aria-live="polite">{{len assets}} assets</p>
+    <p id="collection-empty" hidden>No matching assets. <a href="{{route_path}}">Clear filters</a></p>
+    <ul class="collection-grid">
+        {{#each assets}}
+        <li data-type="{{type}}" data-search="{{id}} {{#if license}}{{license}}{{/if}} {{summary}} {{description}}">
+            <a class="card no-decoration" href="{{author}}/{{name}}/">
+                {{#if thumbnail.url}}
+                {{> components/icon.hbs image=thumbnail.url title=(display this) key=id}}
+                {{else}}
+                {{> components/icon.hbs image=previews.[0].url title=(display this) key=id}}
+                {{/if}}
+                <strong>{{display this}}</strong>
+                <small>@{{author}} <span class="card-type">· {{lookup (lookup ../collection.types type) "name"}}</span></small>
+                <small>{{#each categories}}{{#unless @first}} · {{/unless}}<span data-category="{{this}}">{{this}}</span>{{/each}}</small>
+            </a>
+        </li>
+        {{/each}}
+    </ul>
+</section>
+{{/layouts/main.hbs}}

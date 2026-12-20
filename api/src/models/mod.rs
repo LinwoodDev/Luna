@@ -2,7 +2,7 @@ pub mod asset;
 pub mod schema;
 pub mod validation;
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use asset::*;
 use schemars::JsonSchema;
@@ -77,7 +77,30 @@ impl Named for RepositoryData {
 }
 
 #[derive(Debug, Serialize, Deserialize, JsonSchema, Clone, Default)]
+pub struct AssetType {
+    pub name: String,
+    /// Repository-independent format identifier understood by importing apps.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub format: Option<String>,
+    #[serde(default)]
+    pub categories: Vec<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema, Clone, Default)]
+pub struct Collection {
+    pub name: String,
+    #[serde(default)]
+    pub types: BTreeMap<String, AssetType>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub summary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<Resource>,
+}
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema, Clone, Default)]
 pub struct RepositoryInfo {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub collections: BTreeMap<String, Collection>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(alias = "logo_url")]
     pub logo: Option<Resource>,
@@ -116,6 +139,16 @@ impl RepositoryData {
 
     pub fn to_index(&self) -> serde_json::Result<String> {
         serde_json::to_string(&self)
+    }
+
+    /// Resolve the declared format without relying on collection or type labels.
+    pub fn asset_format(&self, asset: &Asset) -> Option<&str> {
+        let collection = self.info.collections.get(asset.collection.as_ref()?)?;
+        collection
+            .types
+            .get(asset.asset_type.as_ref()?)?
+            .format
+            .as_deref()
     }
 
     pub fn validate(&self) -> Result<(), validation::ValidationErrors> {

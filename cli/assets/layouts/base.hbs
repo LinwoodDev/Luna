@@ -5,9 +5,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="description" content="{{info.summary}}" />
+    <meta name="description" content="{{#if collection.summary}}{{collection.summary}}{{else}}{{info.summary}}{{/if}}" />
     <meta property="og:title" content="{{title}} | {{info.name}}" />
-    <meta property="og:description" content="{{info.summary}}" />
+    <meta property="og:description" content="{{#if collection.summary}}{{collection.summary}}{{else}}{{info.summary}}{{/if}}" />
     <meta property="og:type" content="website" />
     <title>{{> title}}</title>
     <base href="{{root}}" />

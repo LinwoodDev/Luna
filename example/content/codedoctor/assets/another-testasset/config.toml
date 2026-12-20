@@ -8,7 +8,9 @@ Use the full square as a notebook cover, or crop a strip for a page divider. The
 
 To make the waves heavier, increase the stroke width inside the SVG pattern. The pocket journal preview shows one way to add a label.
 """
-categories = ["Patterns"]
+collection = "butterfly"
+type = "pack"
+categories = ["Textures"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/codedoctor/assets/another-testasset/another-testasset.svg" }
 previews = [

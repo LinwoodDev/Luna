@@ -1,13 +1,12 @@
 name = "Linwood Library Demo"
-notice = "Explore this demo to see what Luna can do. The sample artwork and text are AI-generated."
+notice = "Explore this demo to see what Luna can do. The sample SVGs are AI-generated and cannot be installed as app packs."
 summary = "Explore editable SVG illustrations, repeating patterns, color palettes and printable paper."
 description = """
 Start a travel journal with **Alpine** on the cover and **Dot Paper** inside. For a different mood, sample the five colors in **Dusk** and recolor the mountains in your vector editor.
 
-Each download is a single SVG. Open it in your browser to print it, or edit the shapes and colors in Inkscape. The examples are available under CC0.
+Each download is a single SVG. Open it in your browser to print it, or edit the shapes and colors in Inkscape. The downloadable SVG examples are available under CC0.
 """
 accent_color = "#75e6b2"
-categories = ["Illustrations", "Paper", "Patterns", "Palettes"]
 
 imprint="https://linwood.dev/imprint"
 privacy="https://linwood.dev/privacy"
@@ -20,3 +19,20 @@ Discord="https://go.linwood.dev/discord"
 [navbar_links]
 GitHub="https://github.com/LinwoodDev/Luna"
 Docs="https://luna.linwood.dev/docs/v1/intro"
+
+[collections.butterfly]
+name = "Linwood Butterfly"
+icon = { path = "./butterfly.svg" }
+summary = "Find a palette for your notes, a pattern for your cover or a paper template for your next sketch."
+
+[collections.butterfly.types]
+pack = { name = "Packs", categories = ["Styles", "Components", "Palettes", "Textures", "Templates"] }
+
+[collections.setonix]
+name = "Linwood Setonix"
+icon = { path = "./setonix.svg" }
+summary = "Explore tabletop games, boards and backgrounds for your next game night."
+
+[collections.setonix.types]
+game = { name = "Games", categories = ["Strategy", "Adventure"] }
+pack = { name = "Packs", categories = ["Game Modes", "Boards", "Backgrounds", "Textures"] }

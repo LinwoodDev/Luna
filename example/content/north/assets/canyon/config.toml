@@ -8,7 +8,9 @@ The open sky leaves space for a heading in the upper left. For a postcard, exten
 
 Compare Canyon with Alpine to see how the same shapes read differently in warm colors.
 """
-categories = ["Illustrations"]
+collection = "setonix"
+type = "game"
+categories = ["Adventure"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/north/assets/canyon/canyon.svg" }
 previews = [{ path = "./content/north/assets/canyon/canyon.svg" }]

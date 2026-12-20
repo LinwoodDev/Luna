@@ -1,12 +1,101 @@
 import { initSearch } from "./search.js";
 import { initDownload } from "./download.js";
 
+function initCollection(filters) {
+  const params = new URLSearchParams(location.search);
+  const types = filters.querySelectorAll("nav a[data-type]");
+  const onlyType = types.length === 1 ? types[0].dataset.type : "";
+  const type = onlyType || params.get("type") || "";
+  const category = type && params.get("category") || "";
+  filters.hidden = false;
+  for (const nav of filters.querySelectorAll("nav")) {
+    const parent = nav.dataset.parent;
+    nav.hidden = parent ? parent !== type : types.length < 2;
+    for (const link of nav.querySelectorAll("a")) {
+      const selected = parent ? (link.dataset.category || "") === category
+        : (link.dataset.type || "") === type;
+      if (selected) link.setAttribute("aria-current", "page");
+    }
+  }
+  const input = filters.querySelector("#collection-query");
+  input.value = params.get("q") || "";
+  if (location.hash === "#collection-query") input.focus();
+  const items = Array.from(document.querySelectorAll(".collection-grid li"), item => {
+    const matches = (!type || item.dataset.type === type) &&
+      (!category || Array.from(item.querySelectorAll("[data-category]"))
+        .some(tag => tag.dataset.category === category));
+    item.querySelector(".card-type").hidden = !!type;
+    return { item, matches, text: (item.dataset.search + " " + item.textContent).toLowerCase() };
+  });
+
+  function update() {
+    const query = input.value.trim();
+    const words = query.toLowerCase().split(/\s+/);
+    let count = 0;
+    for (const { item, matches, text } of items) {
+      item.hidden = !matches || !words.every(word => text.includes(word));
+      if (!item.hidden) count++;
+    }
+    document.getElementById("collection-empty").hidden = count > 0;
+    document.getElementById("collection-count").textContent =
+      count === 1 ? "1 asset" : count + " assets";
+
+    function withQuery(href) {
+      const url = new URL(href);
+      if (query) url.searchParams.set("q", query);
+      else url.searchParams.delete("q");
+      return url.href;
+    }
+    for (const link of filters.querySelectorAll("nav a")) link.href = withQuery(link.href);
+    const href = withQuery(location.href);
+    if (href !== location.href) history.replaceState(history.state, "", href);
+    const skip = document.querySelector(".skip-link");
+    if (skip) skip.href = location.pathname + location.search + "#content";
+  }
+
+  input.addEventListener("input", update);
+  input.form.addEventListener("submit", event => {
+    event.preventDefault();
+    update();
+  });
+  update();
+}
+
 function initPage() {
+  const filters = document.getElementById("collection-filters");
+  if (filters) initCollection(filters);
   if (document.getElementById("search-input")) return initSearch();
   if (document.getElementById("downloadBtn")) initDownload();
 }
 
 initPage();
+
+function focusSearch() {
+  const input = document.querySelector('main form[role="search"] input[type="search"]');
+  if (!input) return false;
+  input.focus();
+  input.select();
+  return true;
+}
+
+document.addEventListener("keydown", event => {
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey ||
+      event.target.isContentEditable || event.target.closest("input, textarea, select")) return;
+  const modified = event.ctrlKey || event.metaKey;
+  if (modified ? event.key.toLowerCase() !== "k" : event.key !== "/") return;
+  const link = document.querySelector(".search-shortcut");
+  if (!link) return;
+  event.preventDefault();
+  if (!focusSearch()) link.click();
+});
+
+document.addEventListener("click", event => {
+  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (event.target.closest(".search-shortcut") &&
+      document.querySelector("#collection-query, #search-input") && focusSearch()) {
+    event.preventDefault();
+  }
+});
 
 if (window.navigation && "intercept" in NavigateEvent.prototype) {
   const root = new URL(document.baseURI);

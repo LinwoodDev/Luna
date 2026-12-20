@@ -1041,6 +1041,7 @@ dependencies = [
  "axum",
  "clap",
  "digest-io",
+ "form_urlencoded",
  "handlebars",
  "hex",
  "luna_api",

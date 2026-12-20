@@ -8,7 +8,9 @@ Two shades of purple cross a dark background to form a checked pattern. Try a na
 
 For a finer weave, scale the entire SVG down before repeating it.
 """
-categories = ["Patterns"]
+collection = "setonix"
+type = "pack"
+categories = ["Boards", "Textures"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/paper/assets/weave/weave.svg" }
 previews = [{ path = "./content/paper/assets/weave/weave.svg" }]

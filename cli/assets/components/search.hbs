@@ -1,4 +1,4 @@
 <form class="row gap-xs align-stretch mt-md" method="get" action="search.html" role="search">
-    <input aria-label="Search assets and authors" type="search" class="flex m-none form-control" name="q" placeholder="Assets and authors…">
+    <input aria-label="Search assets and authors" type="search" class="flex m-none form-control" name="q" placeholder="{{#if info.collections}}Search across collections…{{else}}Assets and authors…{{/if}}">
     <button type="submit" class="btn primary">Search</button>
 </form>

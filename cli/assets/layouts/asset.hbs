@@ -1,5 +1,8 @@
 {{#> layouts/main.hbs title=(display asset) active_page="assets"}}
 <article class="asset-page">
+    {{#if collection_path}}
+    <a class="collection-back" href="{{collection_path}}">← {{asset_collection.name}}</a>
+    {{/if}}
     <div class="asset-heading">
         <section class="asset-header row align-center gap-sm" aria-label="Asset header">
             {{> components/icon.hbs image=asset.thumbnail.url title=(display asset) key=asset.id}}

@@ -47,3 +47,63 @@ Use `luna_cli schema` to print the JSON Schema generated from the Rust API struc
 Use `luna_cli check` before publishing to catch duplicate IDs, missing authors, drifting asset IDs, invalid URLs, and invalid checksum formats. Use `luna_cli build --bundle all` to verify downloaded files against those checksums.
 
 The Rust API crate can be found [in the `api` folder of the git repository](https://github.com/LinwoodDev/Luna/tree/main/api).
+
+## Collections and types
+
+One registry can serve several apps. Define collections in the root `config.toml`. Each collection has a display name, an optional short summary and an optional icon using the same resource format as the registry logo. Keep the collection and type keys stable when renaming their labels.
+
+```toml
+[collections.notes]
+name = "Community notebooks"
+summary = "Paper templates and palettes for Butterfly."
+icon = { path = "./notes.svg" }
+
+[collections.notes.types.pack]
+name = "Packs"
+format = "dev.linwood.butterfly.pack"
+categories = ["Styles", "Components", "Palettes", "Textures", "Templates"]
+
+[collections.tabletop]
+name = "Tabletop games"
+
+[collections.tabletop.types.pack]
+name = "Packs"
+format = "dev.linwood.setonix.pack"
+categories = ["Game Modes", "Boards"]
+```
+
+Butterfly uses a single format, `dev.linwood.butterfly.pack`. Templates are a category of pack content. Collections with one type show their categories immediately.
+
+Add the following fields before any version tables in an asset's `config.toml`.
+
+```toml
+collection = "notes"
+type = "pack"
+categories = ["Styles", "Palettes"]
+```
+
+Collection and type IDs use lowercase ASCII letters, digits and interior hyphens. The type ID is local to its collection. A format ID is shared across registries and consists of two or more such segments separated by dots. Use a domain you control in reverse order followed by the format name. A registry can use any local type ID for a format.
+
+For example, both `notes/pack` and `school/material` can declare `dev.linwood.butterfly.pack`. The app compares this exact string. Treat categories as discovery labels. A pack that contains templates and palettes still has one format. Category names can vary between registries.
+
+Each classified asset has one collection, one type and zero or more categories allowed by that type. Values are case-sensitive. Assets without either field keep their original categories. The global catalog and category pages span all collections.
+
+Link to `collections/notes.html` or share a selection such as `collections/tabletop.html?type=pack&category=Game+Modes`. Add `&q=mountain` to search within that selection. Collection pages list assets statically and apply query filters with JavaScript. Category labels are part of filtered URLs.
+
+## Adding a self-hosted registry in an app
+
+Publish the contents of `output/docs/` after running `luna_cli build --bundle all`. Web clients also need permission to fetch the index and downloads across origins (CORS).
+
+1. Accept an HTTPS registry directory or a direct index URL. Append `index-v1.json` to directory paths, preserving hosting subdirectories. To support pasted HTML page links, resolve the page's JSON alternate link against its HTML base URL.
+2. Check `file_version` and validate the index. Resolve relative downloads and icons against the final index URL.
+3. For each asset, look up `collections[asset.collection].types[asset.type].format`. Compare it exactly against the app's supported formats. Skip missing or unknown formats for installation. The Rust API exposes this lookup as `RepositoryData::asset_format`. The identifiers above are suggested conventions for app developers. Luna does not maintain a central registry of formats.
+4. Show the index origin, registry name and compatible asset count before saving. Keep the index URL and asset ID together for updates. Two registries may publish the same ID.
+5. Verify the downloaded bytes against the version's SHA-256. Check the actual file type and file version with the app importer before installation. A registry can claim any format and supply its own checksums. Neither proves publisher identity.
+
+### Compatibility across releases
+
+Keep the format of an asset stable across releases, including previous versions. Publish a different format under a new asset ID. A client should remember the installed format alongside the source and asset ID, and stop automatic updates if that format changes or disappears. A single index cannot prove what a registry declared previously.
+
+The Luna index version describes the JSON structure. Each app manages its own file versions. An importer can support new pack contents without changing the Luna format ID. Handle unknown optional fields and unsupported formats independently. Use a new index version for incompatible changes to field types or meanings.
+
+The JSON Schema checks the shape of the index. Use `luna_cli check` to verify references to collections, types and allowed categories.

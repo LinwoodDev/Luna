@@ -108,6 +108,12 @@ fn build_engine() -> Result<HandlebarsTemplateEngine<'static>, DocsError> {
     engine
         .registry()
         .register_helper("link_host", Box::new(link_host));
+    handlebars_helper!(query_value: |value: str| {
+        form_urlencoded::byte_serialize(value.as_bytes()).collect::<String>()
+    });
+    engine
+        .registry()
+        .register_helper("query_value", Box::new(query_value));
     // slug helper for building category URLs
     handlebars_helper!(slug: |s: str| {
         slugify(s)
@@ -201,6 +207,11 @@ fn bundle_assets(
     };
     if let Some(logo) = &mut data.info.logo {
         bundle_image(logo, "logo")?;
+    }
+    for (id, collection) in &mut data.info.collections {
+        if let Some(icon) = &mut collection.icon {
+            bundle_image(icon, &format!("collections/{id}"))?;
+        }
     }
     for author in &mut data.authors {
         if let Some(avatar) = &mut author.avatar {
@@ -511,6 +522,27 @@ pub fn generate_docs(
     )?;
     add_route(&mut router, "search.html", "templates/search.hbs", context)?;
 
+    for (id, collection) in &data.info.collections {
+        let mut ctx = base_context.clone();
+        ctx.insert("collection".into(), json!(collection));
+        ctx.insert(
+            "collection_path".into(),
+            json!(format!("collections/{id}.html")),
+        );
+        let assets: Vec<_> = data
+            .assets
+            .iter()
+            .filter(|asset| asset.collection.as_ref() == Some(id))
+            .collect();
+        ctx.insert("assets".into(), json!(assets));
+        add_route(
+            &mut router,
+            &format!("collections/{id}.html"),
+            "templates/collection.hbs",
+            &Value::Object(ctx),
+        )?;
+    }
+
     // Categories overview page
     {
         let mut ctx = base_context.clone();
@@ -628,7 +660,16 @@ pub fn generate_docs(
     for asset in data.assets.iter() {
         let mut asset_context = base_context.clone();
         asset_context.insert("asset".to_string(), json!(asset));
-        let context = &Value::Object(asset_context);
+        if let Some(id) = &asset.collection
+            && let Some(collection) = data.info.collections.get(id)
+        {
+            asset_context.insert("asset_collection".into(), json!(collection));
+            asset_context.insert(
+                "collection_path".into(),
+                json!(format!("collections/{id}.html")),
+            );
+        }
+        let context = &Value::Object(asset_context.clone());
         let images = asset
             .previews
             .as_ref()
@@ -644,8 +685,7 @@ pub fn generate_docs(
         }
 
         let mut build_download_page = |path: &str, version: &Version| -> Result<(), DocsError> {
-            let mut version_context = base_context.clone();
-            version_context.insert("asset".to_string(), json!(asset));
+            let mut version_context = asset_context.clone();
             version_context.insert("version".to_string(), json!(version));
             let v_ctx = &Value::Object(version_context);
             add_route(&mut router, path, "templates/asset/download.hbs", v_ctx)?;

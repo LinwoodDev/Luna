@@ -8,7 +8,9 @@ Place a light title on the dark foreground, or crop the upper portion for a wide
 
 The Tundra palette includes the same sky and sun colors for matching page accents.
 """
-categories = ["Illustrations"]
+collection = "setonix"
+type = "pack"
+categories = ["Backgrounds"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/north/assets/fjord/fjord.svg" }
 previews = [{ path = "./content/north/assets/fjord/fjord.svg" }]

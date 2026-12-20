@@ -10,7 +10,9 @@ Use the darkest green for contour lines and the two middle shades to distinguish
 
 `#173F47` `#246368` `#42978E` `#9CDEC5` `#F7FAC5`
 """
-categories = ["Palettes"]
+collection = "butterfly"
+type = "pack"
+categories = ["Styles", "Palettes"]
 license = "CC0-1.0"
 previews = [{ path = "./content/north/assets/tundra/tundra.svg" }]
 previous_versions = []

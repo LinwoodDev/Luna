@@ -61,8 +61,16 @@ export async function initSearch() {
     sort.value = params.get("sort") === "reverse" ? "reverse" : "name";
     sort.addEventListener("change", performSearch);
   }
-  const includeAssets = !hasParams || params.get("assets") === "on";
-  const includeAuthors = !hasParams || params.get("authors") === "on";
+  const assets = !hasParams || params.get("assets") === "on";
+  const authors = !hasParams || params.get("authors") === "on";
+  let scope = assets === authors ? "all" : assets ? "assets" : "authors";
+  const buttons = document.querySelectorAll("[data-results]");
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      scope = button.dataset.results;
+      performSearch();
+    });
+  }
 
   const includedCategories = params.getAll("include_category");
   const excludedCategories = params.getAll("exclude_category");
@@ -83,28 +91,24 @@ export async function initSearch() {
     });
     searchInput.addEventListener("input", scheduleSearch);
   }
-  const searchAuthors = document.getElementById("search-authors");
-  if (searchAuthors) {
-    searchAuthors.checked = includeAuthors;
-    searchAuthors.addEventListener("change", performSearch);
-  }
-  const searchAssets = document.getElementById("search-assets");
-  if (searchAssets) {
-    searchAssets.checked = includeAssets;
-    searchAssets.addEventListener("change", performSearch);
-  }
-
   let assetsData;
   let authorsData = [];
 
   function performSearch() {
     if (!assetsData || !searchInput.isConnected || location.pathname !== searchPath) return;
-    const query = document
-      .getElementById("search-input")
-      .value.trim()
-      .toLowerCase();
-    const includeAssets = document.getElementById("search-assets").checked;
-    const includeAuthors = document.getElementById("search-authors").checked;
+    const query = searchInput.value.trim().toLowerCase();
+    const words = query.split(/\s+/);
+    const includeAssets = scope !== "authors";
+    const includeAuthors = scope !== "assets";
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(button.dataset.results === scope));
+    }
+    for (const link of document.querySelectorAll("#search-collections a")) {
+      const target = new URL(link.href);
+      if (query) target.searchParams.set("q", searchInput.value.trim());
+      else target.searchParams.delete("q");
+      link.href = target.href;
+    }
 
     const includedCategories = [];
     const excludedCategories = [];
@@ -156,10 +160,10 @@ export async function initSearch() {
 
       if (!query) return true;
 
-      const hay = [item.id, item.name, item.display_name, item.license, item.summary, item.description, ...itemCats]
+      const hay = [item.id, item.collection, item.type, item.collectionName, item.typeName, item.name, item.display_name, item.license, item.summary, item.description, ...itemCats]
         .join(" ")
         .toLowerCase();
-      return hay.includes(query);
+      return words.every(word => hay.includes(word));
     });
 
     const matchingAuthors = new Set(assetMatches.map((item) => item.author));
@@ -197,14 +201,15 @@ export async function initSearch() {
           encodeURIComponent(item.name) + "/";
         if (populateResult(node, href, item.display_name || item.name, item.summary || "")) {
           const detail = document.createElement("small");
-          detail.textContent = `@${item.author} · ${item.current_version.name}`;
+          detail.textContent = [item.collectionName, item.typeName, `@${item.author}`, item.current_version.name].filter(Boolean).join(" · ");
           node.querySelector(".search-title").after(detail);
-          const icon = document.createElement(item.thumbnail?.url ? "img" : "span");
+          const preview = item.thumbnail?.url || item.previews?.[0]?.url;
+          const icon = document.createElement(preview ? "img" : "span");
           icon.className = "asset-icon";
-          if (item.thumbnail?.url) {
+          if (preview) {
             icon.alt = "";
             icon.loading = "lazy";
-            icon.src = item.thumbnail?.url;
+            icon.src = preview;
           } else {
             icon.classList.add("asset-initial");
             const hue = new TextEncoder().encode(item.id).reduce((h, byte) => (31 * h + byte) % 360, 0);
@@ -242,15 +247,7 @@ export async function initSearch() {
 
     if (!hasResults) {
       resultsSection.hidden = true;
-      if (emptySection) {
-        emptySection.hidden = false;
-        const h3 = emptySection.querySelector('h3');
-        if (h3) h3.textContent = 'No results found';
-        const p = emptySection.querySelector('p');
-        if (p) p.textContent = !includeAssets && !includeAuthors
-          ? "Select Assets or Authors to see results."
-          : "Try different keywords or reset the filters.";
-      }
+      if (emptySection) emptySection.hidden = false;
     } else {
       const resultCount =
         (includeAssets ? assetMatches.length : 0) +
@@ -266,7 +263,14 @@ export async function initSearch() {
     if (!res.ok) throw new Error(`The registry returned HTTP ${res.status}.`);
     const data = await res.json();
     if (!searchInput.isConnected) return;
-    assetsData = data.assets || [];
+    assetsData = (data.assets || []).map(item => {
+      const collection = data.collections?.[item.collection];
+      return {
+        ...item,
+        collectionName: collection?.name,
+        typeName: collection?.types?.[item.type]?.name,
+      };
+    });
     authorsData = data.authors || [];
 
     // Extract all unique categories

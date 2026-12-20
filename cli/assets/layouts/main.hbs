@@ -8,8 +8,16 @@
             <span class="library-home">{{#if info.logo.url}}Home{{else}}Luna{{/if}}</span>
         </a>
         <nav class="navbar-items wrap" aria-label="Main navigation">
+            {{#if info.collections}}
+            <a class="btn secondary" href="./">Collections</a>
+            {{else}}
             <a class="btn secondary {{#if (eq active_page 'assets')}}active{{/if}}" {{#if (eq active_page 'assets')}}aria-current="page"{{/if}} href="assets.html">Catalog</a>
-            <a class="btn secondary {{#if (eq active_page 'search')}}active{{/if}}" {{#if (eq active_page 'search')}}aria-current="page"{{/if}} href="search.html">Search</a>
+            {{/if}}
+            {{#if collection_path}}
+            <a class="btn secondary search-shortcut" href="{{collection_path}}#collection-query" aria-label="Search {{#if collection}}{{collection.name}}{{else}}{{asset_collection.name}}{{/if}}" aria-keyshortcuts="/ Control+k Meta+k">Search <kbd aria-hidden="true">/</kbd></a>
+            {{else}}
+            <a class="btn secondary search-shortcut" href="search.html" aria-keyshortcuts="/ Control+k Meta+k" {{#if (eq active_page 'search')}}aria-current="page"{{/if}}>Search{{#if info.collections}} all{{/if}} <kbd aria-hidden="true">/</kbd></a>
+            {{/if}}
             {{#each info.navbar_links}}
             <a class="btn secondary desktop-link" href="{{this}}" target="_blank" rel="noopener noreferrer">{{@key}}</a>
             {{/each}}

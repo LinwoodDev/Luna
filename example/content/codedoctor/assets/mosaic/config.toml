@@ -8,7 +8,9 @@ Use this tile as wrapping paper or a bold border for a poster. The square contai
 
 In a vector editor, change the circle fill to recolor all sixteen dots at once.
 """
-categories = ["Patterns"]
+collection = "butterfly"
+type = "pack"
+categories = ["Components", "Textures"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/codedoctor/assets/mosaic/mosaic.svg" }
 previews = [{ path = "./content/codedoctor/assets/mosaic/mosaic.svg" }]

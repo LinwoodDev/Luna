@@ -545,3 +545,136 @@ input[type="search"], .search-link .flex {
         min-width: min(100%, 300px);
     }
 }
+
+.collection nav .btn {
+    margin: 0;
+}
+
+.collection #collection-filters [aria-current] {
+    background: var(--ls-primary);
+    color: var(--ls-primary-text);
+}
+
+.collection-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.collection-grid .card {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 0 0 1rem;
+    gap: .4rem;
+    color: inherit;
+    overflow: hidden;
+    background: var(--ls-elevation);
+}
+
+.collection-grid .card:is(:hover, :focus-visible) {
+    border-color: var(--ls-primary);
+}
+
+.collection-grid .asset-icon {
+    width: 100%;
+    height: 9rem;
+    object-fit: cover;
+    border-radius: 0;
+    margin-bottom: .5rem;
+}
+
+.collection-grid :is(strong, small) {
+    padding-inline: 1rem;
+}
+
+.collection-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+}
+
+.collection-links .card {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    color: inherit;
+    background: var(--ls-elevation);
+}
+
+.collection-links strong {
+    color: var(--ls-primary);
+    font-size: 1.2rem;
+}
+
+.collection-links .card:is(:hover, :focus-visible) {
+    border-color: var(--ls-primary);
+}
+
+.collection header .flex {
+    min-width: min(100%, 14rem);
+}
+
+.collection header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+}
+
+.collection nav[data-parent] .btn {
+    font-size: .9rem;
+    border-radius: 2rem;
+    padding: .4rem .8rem;
+}
+
+.collection-back {
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.search-shortcut kbd {
+    margin-left: .5rem;
+    padding: .1rem .35rem;
+    border: 1px solid currentColor;
+    border-radius: .3rem;
+    font: inherit;
+    font-size: .8rem;
+}
+
+@media (max-width: 40rem) {
+    .search-shortcut kbd { display: none; }
+}
+
+.library-search .btn {
+    margin: 0;
+    gap: .45rem;
+}
+
+.library-search [aria-pressed="true"] {
+    background: var(--ls-primary);
+    color: var(--ls-primary-text);
+}
+
+.library-search summary {
+    cursor: pointer;
+}
+
+#search-categories, #search-list {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    list-style: none;
+}
+
+#search-list > .h3 {
+    grid-column: 1 / -1;
+    margin: .5rem 0 0;
+}
+
+#search-list .search-title {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+#search-list .search-description {
+    font-size: .9rem;
+}

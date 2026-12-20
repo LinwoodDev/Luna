@@ -15,12 +15,23 @@
     <div class="asset-details col gap-md">
         {{#if asset.summary}}<p class="asset-summary">{{asset.summary}}</p>{{/if}}
         {{#if asset.description}}<div class="asset-markdown">{{{md asset.description}}}</div>{{/if}}
+        {{#if asset.collection}}
+        <nav class="row wrap gap-xs align-center" aria-label="Collection">
+            <a href="collections/{{asset.collection}}.html">{{asset_collection.name}}</a>
+            <span>›</span>
+            <a href="collections/{{asset.collection}}.html?type={{query_value asset.type}}">{{lookup (lookup asset_collection.types asset.type) "name"}}</a>
+            {{#each asset.categories}}
+            <a class="btn secondary" href="collections/{{../asset.collection}}.html?type={{query_value ../asset.type}}&amp;category={{query_value this}}">{{this}}</a>
+            {{/each}}
+        </nav>
+        {{else}}
         {{#if asset.categories}}
         <nav class="row wrap gap-xs" aria-label="Categories">
             {{#each asset.categories}}
             <a class="btn secondary" href="categories/{{slug this}}.html">Browse {{this}} <span aria-hidden="true">→</span></a>
             {{/each}}
         </nav>
+        {{/if}}
         {{/if}}
         <section class="card paper gap-sm">
             <div class="row wrap gap-xs align-center justify-between">

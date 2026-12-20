@@ -8,7 +8,9 @@ The sun and each ridge are separate SVG shapes. Change the fills individually to
 
 The gallery includes a travel poster and the softer colors of the original release. To use the earlier artwork, download version 1.0.0 from the changelog.
 """
-categories = ["Illustrations"]
+collection = "setonix"
+type = "pack"
+categories = ["Game Modes", "Backgrounds"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/north/assets/alpine/alpine.svg" }
 previews = [

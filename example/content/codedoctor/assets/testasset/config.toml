@@ -6,7 +6,9 @@ summary = "An ivory dot grid for hand lettering, diagrams and quick sketches."
 description = """
 The dots help line up letters while leaving open space for curves. Print the square at **80 mm wide** to put 5 mm between neighboring dots. Turn off automatic scaling in the print dialog to preserve that spacing.
 """
-categories = ["Paper"]
+collection = "butterfly"
+type = "pack"
+categories = ["Templates"]
 license = "CC0-1.0"
 previews = [{ path = "./content/codedoctor/assets/testasset/testasset.svg" }]
 previous_versions = []

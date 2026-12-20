@@ -1,6 +1,34 @@
 {
   "$defs": {
     "Asset": {
+      "oneOf": [
+        {
+          "properties": {
+            "collection": {
+              "type": "null"
+            },
+            "type": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "properties": {
+            "collection": {
+              "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "type": {
+              "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "collection",
+            "type"
+          ]
+        }
+      ],
       "properties": {
         "author": {
           "type": "string"
@@ -11,6 +39,12 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "collection": {
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "current_version": {
           "$ref": "#/$defs/Version"
@@ -82,6 +116,12 @@
             }
           ]
         },
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "website": {
           "type": [
             "string",
@@ -95,6 +135,33 @@
         "id",
         "current_version",
         "previous_versions"
+      ],
+      "type": "object"
+    },
+    "AssetType": {
+      "properties": {
+        "categories": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "format": {
+          "description": "Repository-independent format identifier understood by importing apps.",
+          "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
       ],
       "type": "object"
     },
@@ -141,6 +208,43 @@
       "required": [
         "name",
         "links"
+      ],
+      "type": "object"
+    },
+    "Collection": {
+      "properties": {
+        "icon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Resource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "types": {
+          "additionalProperties": {
+            "$ref": "#/$defs/AssetType"
+          },
+          "default": {},
+          "propertyNames": {
+            "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "name"
       ],
       "type": "object"
     },
@@ -244,6 +348,15 @@
         "type": "string"
       },
       "type": "array"
+    },
+    "collections": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Collection"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$"
+      },
+      "type": "object"
     },
     "description": {
       "type": [
