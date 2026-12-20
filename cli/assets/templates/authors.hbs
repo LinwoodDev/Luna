@@ -1,13 +1,13 @@
 {{#> layouts/main.hbs title="Authors" active_page="authors"}}
-<div class="container">
-    <section class="long-section">
-        <h1>Authors</h1>
-        <p>{{total_count}} registered {{#if (eq total_count 1)}}author{{else}}authors{{/if}}.</p>
+<div class="asset-catalog">
+    <section class="row wrap align-center justify-between gap-sm mb-md">
+        <h1 class="m-none">Authors</h1>
+        <p class="m-none">{{total_count}} registered {{#if (eq total_count 1)}}author{{else}}authors{{/if}}.</p>
     </section>
     <section class="section mt-md">
         <ul class="col gap-sm p-none">
             {{#each authors}}
-            {{> components/item.hbs href=(concat this.name "/") title=(display this) description=this.description }}
+            {{> components/item.hbs href=(concat this.name "/") title=(display this) description=this.description key=name image=avatar.url detail=(concat "@" name) }}
             {{else}}
             <li class="col justify-center align-center gap-sm">
                 <p class="text">No authors found.</p>

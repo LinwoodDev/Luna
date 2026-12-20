@@ -1,32 +1,72 @@
-import { initSearch } from "./search.js";
+import { initSearch, lastSearch } from "./search.js";
 import { initDownload } from "./download.js";
 
 function initCollection(filters) {
-  const params = new URLSearchParams(location.search);
   const types = filters.querySelectorAll("nav a[data-type]");
   const onlyType = types.length === 1 ? types[0].dataset.type : "";
-  const type = onlyType || params.get("type") || "";
-  const category = type && params.get("category") || "";
-  filters.hidden = false;
-  for (const nav of filters.querySelectorAll("nav")) {
-    const parent = nav.dataset.parent;
-    nav.hidden = parent ? parent !== type : types.length < 2;
-    for (const link of nav.querySelectorAll("a")) {
-      const selected = parent ? (link.dataset.category || "") === category
-        : (link.dataset.type || "") === type;
-      if (selected) link.setAttribute("aria-current", "page");
-    }
-  }
-  const input = filters.querySelector("#collection-query");
-  input.value = params.get("q") || "";
+  const input = document.getElementById("collection-query");
+  const sort = document.getElementById("collection-sort");
+  const reset = document.getElementById("collection-reset");
+  const detailed = document.getElementById("collection-advanced");
+  const items = Array.from(document.querySelectorAll(".collection-grid li"), item => ({
+    item,
+    name: item.querySelector("strong").textContent,
+    typeLabel: item.querySelector(".card-type"),
+    categories: Array.from(item.querySelectorAll("[data-category]"), tag => tag.dataset.category),
+    text: (item.dataset.search + " " + item.textContent).toLowerCase(),
+  }));
+  filters.hidden = input.form.hidden = sort.hidden = false;
+  if (detailed) detailed.hidden = false;
   if (location.hash === "#collection-query") input.focus();
-  const items = Array.from(document.querySelectorAll(".collection-grid li"), item => {
-    const matches = (!type || item.dataset.type === type) &&
-      (!category || Array.from(item.querySelectorAll("[data-category]"))
-        .some(tag => tag.dataset.category === category));
-    item.querySelector(".card-type").hidden = !!type;
-    return { item, matches, text: (item.dataset.search + " " + item.textContent).toLowerCase() };
-  });
+
+  let hasFilter;
+  let lastSort;
+  function readLocation() {
+    const params = new URLSearchParams(location.search);
+    const type = onlyType || Array.from(types).find(link => link.dataset.type === params.get("type"))?.dataset.type || "";
+    const group = Array.from(filters.querySelectorAll("nav[data-parent]")).find(nav => nav.dataset.parent === type);
+    const category = Array.from(group?.querySelectorAll("[data-category]") || [])
+      .find(link => link.dataset.category === params.get("category"))?.dataset.category || "";
+    // Old bookmarks may name a type or category that the registry removed.
+    if ((params.has("type") && params.get("type") !== type) || (params.has("category") && !category)) {
+      const url = new URL(location.href);
+      if (params.get("type") !== type) url.searchParams.delete("type");
+      if (!category) url.searchParams.delete("category");
+      if (location.href !== url.href) history.replaceState(history.state, "", url);
+    }
+    hasFilter = !!category || (!!type && !onlyType);
+    input.value = params.get("q") || "";
+    sort.value = ["author", "reverse"].includes(params.get("sort")) ? params.get("sort") : "name";
+    for (const nav of filters.querySelectorAll("nav")) {
+      const parent = nav.dataset.parent;
+      nav.hidden = parent ? parent !== type || !nav.querySelector("[data-category]") : types.length < 2;
+      for (const link of nav.querySelectorAll("a")) {
+        const selected = parent ? (link.dataset.category || "") === category
+          : (link.dataset.type || "") === type;
+        if (selected) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+    }
+    for (const entry of items) {
+      entry.matches = (!type || entry.item.dataset.type === type) &&
+        (!category || entry.categories.includes(category));
+      entry.typeLabel.hidden = !!type;
+    }
+    orderItems();
+    update();
+  }
+
+  function orderItems() {
+    if (lastSort === sort.value) return;
+    lastSort = sort.value;
+    const grid = document.querySelector(".collection-grid");
+    const direction = sort.value === "reverse" ? -1 : 1;
+    items.sort((a, b) => {
+      const byAuthor = sort.value === "author" && a.item.dataset.author.localeCompare(b.item.dataset.author);
+      return byAuthor || direction * a.name.localeCompare(b.name);
+    });
+    grid.replaceChildren(...items.map(entry => entry.item));
+  }
 
   function update() {
     const query = input.value.trim();
@@ -36,39 +76,156 @@ function initCollection(filters) {
       item.hidden = !matches || !words.every(word => text.includes(word));
       if (!item.hidden) count++;
     }
+    const filtered = query || hasFilter;
+    reset.hidden = !filtered;
     document.getElementById("collection-empty").hidden = count > 0;
-    document.getElementById("collection-count").textContent =
-      count === 1 ? "1 asset" : count + " assets";
+    document.getElementById("collection-count").textContent = filtered
+      ? count + " of " + items.length + (items.length === 1 ? " asset" : " assets")
+      : count === 1 ? "1 asset" : count + " assets";
 
-    function withQuery(href) {
+    function withQuery(href, term = query) {
       const url = new URL(href);
-      if (query) url.searchParams.set("q", query);
+      if (sort.value === "name") url.searchParams.delete("sort");
+      else url.searchParams.set("sort", sort.value);
+      if (term) url.searchParams.set("q", term);
       else url.searchParams.delete("q");
       return url.href;
     }
     for (const link of filters.querySelectorAll("nav a")) link.href = withQuery(link.href);
+    reset.href = withQuery(reset.href, "");
+    if (detailed) {
+      const current = new URLSearchParams(location.search);
+      const target = new URL(detailed.href);
+      const type = current.get("type");
+      if (type && !onlyType) target.searchParams.set("type", type);
+      else target.searchParams.delete("type");
+      const category = current.get("category");
+      if (category) target.searchParams.set("include_category", category);
+      else target.searchParams.delete("include_category");
+      detailed.href = withQuery(target.href);
+    }
     const href = withQuery(location.href);
     if (href !== location.href) history.replaceState(history.state, "", href);
     const skip = document.querySelector(".skip-link");
     if (skip) skip.href = location.pathname + location.search + "#content";
   }
 
+  // Keep the focused filter and scroll position when switching results.
+  function followFilter(event) {
+    const link = event.target.closest("a");
+    if (!link || link.hash || event.defaultPrevented || event.button || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.href !== link.href) history.pushState(null, "", link.href);
+    readLocation();
+    if (link === reset) input.focus({ preventScroll: true });
+  }
+  filters.addEventListener("click", followFilter);
+  reset.addEventListener("click", followFilter);
+  sort.addEventListener("change", () => {
+    orderItems();
+    update();
+  });
   input.addEventListener("input", update);
   input.form.addEventListener("submit", event => {
     event.preventDefault();
     update();
   });
-  update();
+  readLocation();
+  return readLocation;
 }
 
-function initPage() {
+// Keep return context in the asset history entry. Never put it in a shared asset URL.
+function browseOrigin(link) {
+  if (link.closest(".collection-grid, #search-list")) {
+    return { url: location.href.split("#")[0], y: window.scrollY };
+  }
+  if (link.matches(".collection-back, .asset-tabs a, .asset-preview, .download-details, .release-list a.btn, .asset-header a, .author-assets .search-link")) {
+    return history.state?.browseOrigin;
+  }
+}
+
+// On full document navigations pass the origin once, only to the clicked destination.
+const handoffKey = "luna:browse";
+function takeOrigin() {
+  try {
+    const handoff = sessionStorage.getItem(handoffKey);
+    sessionStorage.removeItem(handoffKey);
+    const pending = JSON.parse(handoff);
+    if (pending?.to === location.href && pending.from === document.referrer) return pending.origin;
+  } catch { /* Storage can be disabled. Keep ordinary links usable. */ }
+}
+
+let restoreCollection;
+async function initPage(origin) {
+  const back = document.querySelector(".collection-back");
+  const shortcut = document.querySelector(".search-shortcut");
+  const searchPage = new URL("search.html", document.baseURI).href;
+  if (shortcut?.href === searchPage) shortcut.href = lastSearch();
+  if (back) {
+    origin ??= history.state?.browseOrigin;
+    const valid = origin && typeof origin.url === "string" && Number.isFinite(origin.y);
+    const fromSearch = valid && (origin.url === searchPage || origin.url.startsWith(searchPage + "?"));
+    if (fromSearch || (valid && !back.hidden &&
+        (origin.url === back.href || origin.url.startsWith(back.href + "?")))) {
+      history.replaceState({ ...history.state, browseOrigin: origin }, "");
+      back.href = origin.url;
+      if (fromSearch) {
+        back.hidden = false;
+        back.textContent = "← Back to results";
+      }
+      if (shortcut) shortcut.href = origin.url + (fromSearch ? "" : "#collection-query");
+    }
+  }
+  // Retain the paginated catalog as a fallback without JavaScript.
+  const catalog = document.querySelector("[data-search-all]");
+  if (catalog) catalog.href = catalog.dataset.searchAll;
   const filters = document.getElementById("collection-filters");
-  if (filters) initCollection(filters);
-  if (document.getElementById("search-input")) return initSearch();
+  restoreCollection = filters ? initCollection(filters) : null;
+  const search = document.getElementById("search-input");
+  if (search) await initSearch();
+  const results = filters || search;
+  if (results && origin?.url === location.href) {
+    requestAnimationFrame(() => { if (results.isConnected) window.scrollTo(0, origin.y); });
+  }
   if (document.getElementById("downloadBtn")) initDownload();
 }
 
-initPage();
+initPage(takeOrigin());
+
+const copyIndex = document.getElementById("copy-index");
+if (copyIndex && navigator.clipboard?.writeText) {
+  copyIndex.hidden = false;
+  let timer;
+  copyIndex.addEventListener("click", async () => {
+    const url = new URL("index-v1.json", document.baseURI).href;
+    try {
+      await navigator.clipboard.writeText(url);
+      copyIndex.textContent = "URL copied";
+      clearTimeout(timer);
+      timer = setTimeout(() => { copyIndex.textContent = "Copy index URL"; }, 2000);
+    } catch {
+      window.prompt("Copy the index URL", url);
+    }
+  });
+}
+
+// Back/forward must also restore filters in browsers without the Navigation API.
+if (!window.navigation || !("intercept" in NavigateEvent.prototype)) {
+  window.addEventListener("popstate", () => restoreCollection?.());
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href]:not([target]):not([download])");
+    if (!link || link.origin !== location.origin || event.defaultPrevented || event.button ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const origin = browseOrigin(link);
+    if (!origin) return;
+    try {
+      sessionStorage.setItem(handoffKey, JSON.stringify({
+        origin, to: link.href, from: location.href.split("#")[0],
+      }));
+    } catch { /* Optional context only. */ }
+  });
+}
 
 function focusSearch() {
   const input = document.querySelector('main form[role="search"] input[type="search"]');
@@ -103,7 +260,7 @@ if (window.navigation && "intercept" in NavigateEvent.prototype) {
 
   function isPage(url) {
     return url.origin === location.origin && url.pathname.startsWith(root.pathname)
-      && /(?:\/|\.html)$/.test(url.pathname) && (!url.hash || url.hash === "#content");
+      && /(?:\/|\.html)$/.test(url.pathname) && (!url.hash || url.hash === "#content" || url.hash === "#collection-query");
   }
 
   // Queries filter the same static HTML. Share in-flight requests with clicks.
@@ -149,6 +306,7 @@ if (window.navigation && "intercept" in NavigateEvent.prototype) {
       return;
     }
 
+    const origin = event.sourceElement && browseOrigin(event.sourceElement);
     event.intercept({
       focusReset: "manual",
       async handler() {
@@ -167,10 +325,11 @@ if (window.navigation && "intercept" in NavigateEvent.prototype) {
           next.querySelector('meta[property="og:title"]')?.content || next.title;
         document.querySelector(".skip-link").href = url.pathname + url.search + "#content";
         document.querySelector("main").replaceWith(main);
+        if (event.navigationType !== "traverse" && !url.hash) window.scrollTo(0, 0);
         (main.querySelector("[autofocus]") || main.querySelector("#content"))
           .focus({ preventScroll: true });
         // Let the browser restore history scroll once search results have mounted.
-        await initPage();
+        await initPage(origin);
       },
     });
   });

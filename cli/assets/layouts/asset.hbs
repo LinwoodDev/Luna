@@ -2,26 +2,37 @@
 <article class="asset-page">
     {{#if collection_path}}
     <a class="collection-back" href="{{collection_path}}">← {{asset_collection.name}}</a>
+    {{else}}
+    <a class="collection-back" hidden href="search.html">← Back to results</a>
     {{/if}}
     <div class="asset-heading">
         <section class="asset-header row align-center gap-sm" aria-label="Asset header">
-            {{> components/icon.hbs image=asset.thumbnail.url title=(display asset) key=asset.id}}
+            {{> components/thumbnail.hbs asset}}
             <div class="flex">
                 <h1 class="m-none">{{display asset}}</h1>
                 <a href="{{asset.author}}/">@{{asset.author}}</a>
             </div>
         </section>
+        {{#unless (eq activeTab "download")}}
+        <a id="downloadBtn" class="btn primary" aria-label="Download {{asset.current_version.name}}"
+           href="{{asset.id}}/download{{#if (eq activeTab 'changes')}}/{{asset.current_version.name}}{{/if}}.html"
+           data-url="{{asset.current_version.download_url}}" data-sha="{{asset.current_version.sha256}}">Download{{#if (eq activeTab "changes")}} latest{{/if}}</a>
+        {{/unless}}
+        {{#if (or asset.previews asset.previous_versions asset.current_version.changes (ne activeTab "home"))}}
         <nav aria-label="Asset navigation" class="asset-tabs row wrap gap-xs">
             <a class="btn" {{#if (eq activeTab 'home')}}aria-current="page"{{/if}} href="{{asset.id}}/">Overview</a>
             {{#if asset.previews}}
-            <a class="btn" {{#if (eq activeTab 'images')}}aria-current="page"{{/if}} href="{{asset.id}}/images.html">Images</a>
+            <a class="btn" {{#if (eq activeTab 'images')}}aria-current="page"{{/if}} href="{{asset.id}}/images.html">Images ({{len asset.previews}})</a>
             {{/if}}
+            {{#if (or asset.previous_versions asset.current_version.changes (eq activeTab "changes"))}}
             <a class="btn" {{#if (eq activeTab 'changes')}}aria-current="page"{{/if}} href="{{asset.id}}/changes.html">Changelog</a>
+            {{/if}}
         </nav>
-        {{#if (eq activeTab "home")}}
-        <a class="btn primary" href="{{asset.id}}/download.html">Download {{asset.current_version.name}}</a>
         {{/if}}
     </div>
+    {{#unless (eq activeTab "download")}}
+    {{> components/download-progress.hbs }}
+    {{/unless}}
     {{> @partial-block }}
 </article>
 {{/layouts/main.hbs}}

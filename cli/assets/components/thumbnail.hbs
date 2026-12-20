@@ -1,0 +1,5 @@
+{{#if thumbnail.url}}
+    {{> components/icon.hbs image=thumbnail.url title=(display this) key=id}}
+{{else}}
+    {{> components/icon.hbs image=previews.[0].url title=(display this) key=id}}
+{{/if}}

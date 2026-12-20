@@ -11,14 +11,18 @@ export function initDownload() {
 
   function downloadFilename(url) {
     try {
-      const pathname = new URL(url, window.location.href).pathname;
+      const pathname = new URL(url, document.baseURI).pathname;
       return decodeURIComponent(pathname.split("/").filter(Boolean).pop()) || "download";
     } catch {
       return "download";
     }
   }
 
-  async function startDownload() {
+  async function startDownload(event) {
+    // Preserve the details link for new tabs and browsers without JavaScript.
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (button.disabled) return;
     const url = button?.dataset.url;
     const expectedHash = button?.dataset.sha?.toLowerCase();
     if (!button || !status || !progressBar || !progressContainer || !url || !expectedHash) {
@@ -26,6 +30,7 @@ export function initDownload() {
     }
 
     button.disabled = true;
+    button.setAttribute("aria-disabled", "true");
     button.textContent = "Downloading…";
     progressContainer.hidden = false;
     progressBar.removeAttribute("value");
@@ -102,8 +107,14 @@ export function initDownload() {
       button.textContent = "Try again";
     } finally {
       button.disabled = false;
+      button.removeAttribute("aria-disabled");
     }
   }
 
-  button?.addEventListener("click", startDownload);
+  if (button) {
+    const fallback = document.getElementById("download-fallback");
+    if (fallback) fallback.hidden = true;
+    button.hidden = false;
+    button.addEventListener("click", startDownload);
+  }
 }

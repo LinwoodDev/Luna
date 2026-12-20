@@ -1,49 +1,76 @@
 {{#> layouts/main.hbs title="Search" active_page="search"}}
 <section class="library-section library-search">
-    <h1 class="m-none">{{#if info.collections}}Search all collections{{else}}Search the library{{/if}}</h1>
-    <form class="col gap-sm mt-md" method="get" action="search.html" role="search">
+    <h1 class="m-none">Search the library</h1>
+    <div id="search-fallback">
+        <p>Search requires JavaScript. You can still browse all assets in the catalog.</p>
+        <a class="btn primary" href="assets.html">Browse catalog</a>
+    </div>
+    <form hidden class="col gap-sm mt-md" method="get" action="search.html" role="search">
         <div class="row gap-xs align-stretch">
-            <input aria-label="Search query" type="search" id="search-input" class="flex m-none form-control" name="q" placeholder="Search assets and authors…" autofocus>
+            <input aria-label="Search query" type="search" id="search-input" class="flex m-none form-control" name="q" placeholder="Assets and authors…" autofocus>
             <button type="submit" class="btn primary">Search</button>
         </div>
-        {{#if info.collections}}
-        <nav class="row wrap gap-xs align-center" id="search-collections" aria-label="Search within a collection">
-            <span>Search within</span>
-            {{#each info.collections}}
-            <a class="btn secondary" href="collections/{{@key}}.html">
-                {{#if icon.url}}<img width="24" height="24" src="{{icon.url}}" alt="">{{/if}}
-                {{name}}
-            </a>
-            {{/each}}
-        </nav>
-        {{/if}}
-        <div class="row wrap gap-sm align-center justify-between">
+        <div class="row wrap gap-xs align-center justify-between">
             <div class="row gap-xs" role="group" aria-label="Result type">
                 <button class="btn secondary" type="button" data-results="all">All</button>
                 <button class="btn secondary" type="button" data-results="assets">Assets</button>
                 <button class="btn secondary" type="button" data-results="authors">Authors</button>
             </div>
             <select aria-label="Sort by" id="search-sort" name="sort">
-                <option value="name">Name (A–Z)</option>
-                <option value="reverse">Name (Z–A)</option>
+                <option value="name">A–Z</option>
+                <option value="reverse">Z–A</option>
+                <option value="author">Author</option>
             </select>
         </div>
-        <details {{#unless category_count}}hidden{{/unless}}>
-            <summary class="bold">Category filters</summary>
+        <details id="search-advanced">
+            <summary class="bold">Advanced search</summary>
+            <div class="search-fields mt-sm">
+                {{#if info.collections}}
+                <label>Collection
+                    <select id="search-collection" name="collection">
+                        <option value="">All collections</option>
+                        {{#each info.collections}}
+                        <option value="{{@key}}">{{name}}</option>
+                        {{/each}}
+                    </select>
+                </label>
+                <label id="search-type-field" hidden>Type
+                    <select id="search-type" name="type"></select>
+                </label>
+                {{/if}}
+                <label>Author
+                    <select id="search-author" name="author">
+                        <option value="">All authors</option>
+                    </select>
+                </label>
+            </div>
             <div id="search-filters" hidden class="mt-sm">
-                <div id="search-categories"></div>
-                <a class="btn secondary" href="search.html">Reset search</a>
+                <div class="search-fields">
+                    <label>Include
+                        <select id="search-include"><option value="">Add category…</option></select>
+                    </label>
+                    <label>Exclude
+                        <select id="search-exclude"><option value="">Add category…</option></select>
+                    </label>
+                </div>
+                <small>Match any included category and skip excluded ones.</small>
             </div>
         </details>
-        <noscript>JavaScript is required for library search.</noscript>
+        <div id="search-active" class="row wrap gap-xs align-center" role="group" aria-label="Applied filters" hidden>
+            <button type="button" class="btn" id="search-clear">Clear filters</button>
+        </div>
     </form>
-    <section id="search-results" aria-live="polite">
-        <p id="search-status">Loading…</p>
+    <section id="search-results" hidden>
+        <p id="search-status" class="mb-none" role="status">Loading…</p>
+        <div id="search-recovery" class="row wrap gap-xs mt-sm" hidden>
+            <button id="search-retry" type="button" class="btn primary">Try again</button>
+            <a class="btn secondary" href="assets.html">Browse catalog</a>
+        </div>
         <ul id="search-list" class="p-none">
             {{> components/item.hbs id="search-item-template" href="#" title="" description="Result description" style="display:none" }}
         </ul>
     </section>
-    <section id="search-empty" hidden class="card paper text-center">
+    <section id="search-empty" role="status" hidden class="card paper text-center">
         <h2>No results found</h2>
         <p>Try different keywords or reset the filters.</p>
         <a class="btn secondary" href="search.html">Reset search</a>

@@ -1,17 +1,19 @@
 {{#> layouts/main.hbs title=collection.name active_page="assets"}}
 <section class="library-section collection">
-    <header class="row wrap gap-sm align-center justify-between mb-md">
-        {{#if collection.icon.url}}<img width="72" height="72" alt="" src="{{collection.icon.url}}">{{/if}}
-        <div class="flex">
-            <h1 class="m-none">{{collection.name}}</h1>
-            {{#if collection.summary}}<p class="m-none">{{collection.summary}}</p>{{/if}}
+    <header class="collection-heading mb-md">
+        <div class="row align-center gap-sm">
+            {{#if collection.icon.url}}<img width="72" height="72" alt="" src="{{collection.icon.url}}">{{/if}}
+            <div class="flex">
+                <h1 class="m-none">{{collection.name}}</h1>
+                {{#if collection.summary}}<p class="m-none">{{collection.summary}}</p>{{/if}}
+            </div>
         </div>
-    </header>
-    <div id="collection-filters" hidden>
-        <form class="row gap-xs align-stretch mb-md" role="search" action="{{route_path}}">
-            <input id="collection-query" class="flex m-none form-control" type="search" name="q" aria-label="Search {{collection.name}}" placeholder="Search {{collection.name}}…">
+        <form class="row gap-xs align-stretch" role="search" action="{{route_path}}" hidden>
+            <input id="collection-query" class="flex m-none form-control" type="search" name="q" aria-label="Search {{collection.name}}" placeholder="Search this collection…">
             <button type="submit" class="btn primary">Search</button>
         </form>
+    </header>
+    <div id="collection-filters" hidden>
         <nav class="row wrap gap-xs align-center" aria-label="Types">
             <a class="btn secondary" href="{{route_path}}">All types</a>
             {{#each collection.types}}
@@ -27,17 +29,24 @@
         </nav>
         {{/each}}
     </div>
-    <p id="collection-count" aria-live="polite">{{len assets}} assets</p>
-    <p id="collection-empty" hidden>No matching assets. <a href="{{route_path}}">Clear filters</a></p>
+    <div class="collection-toolbar row wrap align-center justify-between gap-xs">
+        <p id="collection-count" class="m-none" aria-live="polite">{{len assets}} assets</p>
+        <div class="row gap-xs align-center">
+            <a id="collection-advanced" href="search.html?collection={{collection_id}}&amp;advanced=1&amp;assets=on" hidden>Advanced search</a>
+            <a id="collection-reset" href="{{route_path}}" aria-label="Clear search and filters" hidden>Clear</a>
+            <select id="collection-sort" aria-label="Sort assets" hidden>
+                <option value="name">Name (A–Z)</option>
+                <option value="reverse">Name (Z–A)</option>
+                <option value="author">Author</option>
+            </select>
+        </div>
+    </div>
+    <p id="collection-empty" hidden>{{#if assets}}No matches. Try a different keyword or clear the filters.{{else}}This collection has no assets yet.{{/if}}</p>
     <ul class="collection-grid">
         {{#each assets}}
-        <li data-type="{{type}}" data-search="{{id}} {{#if license}}{{license}}{{/if}} {{summary}} {{description}}">
+        <li data-author="{{author}}" data-type="{{type}}" data-search="{{id}} {{#if license}}{{license}}{{/if}} {{summary}} {{description}}">
             <a class="card no-decoration" href="{{author}}/{{name}}/">
-                {{#if thumbnail.url}}
-                {{> components/icon.hbs image=thumbnail.url title=(display this) key=id}}
-                {{else}}
-                {{> components/icon.hbs image=previews.[0].url title=(display this) key=id}}
-                {{/if}}
+                {{> components/thumbnail.hbs }}
                 <strong>{{display this}}</strong>
                 <small>@{{author}} <span class="card-type">· {{lookup (lookup ../collection.types type) "name"}}</span></small>
                 <small>{{#each categories}}{{#unless @first}} · {{/unless}}<span data-category="{{this}}">{{this}}</span>{{/each}}</small>

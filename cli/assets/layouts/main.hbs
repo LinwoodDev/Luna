@@ -5,19 +5,28 @@
         <a href="./" class="navbar-title" aria-label="{{info.name}} home · Luna">
             <img src="{{#if info.logo.url}}{{info.logo.url}}{{else}}logo.svg{{/if}}" width="32" height="32" alt="">
             <span class="library-name">{{info.name}}</span>
-            <span class="library-home">{{#if info.logo.url}}Home{{else}}Luna{{/if}}</span>
         </a>
         <nav class="navbar-items wrap" aria-label="Main navigation">
-            {{#if info.collections}}
-            <a class="btn secondary" href="./">Collections</a>
-            {{else}}
-            <a class="btn secondary {{#if (eq active_page 'assets')}}active{{/if}}" {{#if (eq active_page 'assets')}}aria-current="page"{{/if}} href="assets.html">Catalog</a>
-            {{/if}}
-            {{#if collection_path}}
-            <a class="btn secondary search-shortcut" href="{{collection_path}}#collection-query" aria-label="Search {{#if collection}}{{collection.name}}{{else}}{{asset_collection.name}}{{/if}}" aria-keyshortcuts="/ Control+k Meta+k">Search <kbd aria-hidden="true">/</kbd></a>
-            {{else}}
-            <a class="btn secondary search-shortcut" href="search.html" aria-keyshortcuts="/ Control+k Meta+k" {{#if (eq active_page 'search')}}aria-current="page"{{/if}}>Search{{#if info.collections}} all{{/if}} <kbd aria-hidden="true">/</kbd></a>
-            {{/if}}
+            <a class="btn secondary" href="{{#if info.collections}}./{{else}}assets.html{{/if}}"
+               {{#if info.collections}}{{#if (eq active_page 'home')}}aria-current="page"{{/if}}{{else}}{{#if (eq active_page 'assets')}}aria-current="page"{{/if}}{{/if}}>
+                <svg class="nav-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+                <span class="nav-label">{{#if info.collections}}Collections{{else}}Catalog{{/if}}</span>
+            </a>
+            <a class="btn secondary search-shortcut" aria-keyshortcuts="/ Control+k Meta+k"
+               {{#if collection_path}}
+               href="{{collection_path}}#collection-query" aria-label="Search {{#if collection}}{{collection.name}}{{else}}{{asset_collection.name}}{{/if}}"
+               {{else}}
+               href="search.html" {{#if (eq active_page 'search')}}aria-current="page"{{/if}}
+               {{/if}}>
+                <svg class="nav-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
+                </svg>
+                <span class="nav-label">Search{{#unless collection_path}}{{#if info.collections}} all{{/if}}{{/unless}}</span>
+                <kbd aria-hidden="true">/</kbd>
+            </a>
             {{#each info.navbar_links}}
             <a class="btn secondary desktop-link" href="{{this}}" target="_blank" rel="noopener noreferrer">{{@key}}</a>
             {{/each}}

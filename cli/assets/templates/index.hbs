@@ -5,45 +5,45 @@
     {{#if (or assets author_count)}}{{> components/search.hbs }}{{/if}}
 </section>
 {{> components/collections.hbs }}
-{{#if assets}}
-{{#if info.collections}}
-<nav class="library-section browse-links" aria-label="Full catalog"><a class="btn secondary" href="assets.html">All assets ({{asset_count}}) →</a></nav>
-{{else}}
-<section class="library-section">
-    <div class="row wrap gap-xs align-center justify-between mb-sm">
-        <h2 class="m-none">Assets</h2>
-        {{#if (gt asset_count (len assets))}}
-        <a class="btn secondary" href="assets.html">View catalog →</a>
+<section class="library-section home-assets">
+    <div class="row wrap gap-sm align-center justify-between mb-sm">
+        <div class="row wrap gap-sm align-center justify-between">
+            <h2 class="m-none">{{#if assets}}Assets{{else}}No assets yet{{/if}}</h2>
+            {{#if (gt asset_count (len assets))}}
+            <a class="btn secondary" href="assets.html" data-search-all="search.html?assets=on">View all {{asset_count}} →</a>
+            {{/if}}
+        </div>
+        {{#if (or categories author_count)}}
+        <div>
+            <nav class="browse-links" aria-label="Browse library">
+                {{#if author_count}}<a class="btn secondary" href="authors.html">Authors ({{author_count}}) →</a>{{/if}}
+                {{#if categories}}<a class="btn secondary" href="categories.html">Categories ({{category_count}}) →</a>{{/if}}
+            </nav>
+        </div>
         {{/if}}
     </div>
+    {{#if assets}}
     <ul class="asset-grid">
         {{#each assets}}
         <li>
             <a class="card secondary h-full no-decoration asset-tile" href="{{author}}/{{name}}/">
-                {{> components/icon.hbs image=thumbnail.url title=(display this) key=id}}
+                {{> components/thumbnail.hbs }}
                 <strong>{{display this}}</strong>
+                {{#if collection}}
+                <small>{{lookup (lookup ../info.collections collection) "name"}}</small>
+                {{/if}}
                 <small>@{{author}}</small>
             </a>
         </li>
         {{/each}}
     </ul>
-</section>
-{{/if}}
-{{else}}
-<section class="card paper text-center">
-    <h2 class="m-none">No assets yet</h2>
+    {{else}}
     <p class="m-none">The first published assets will appear here.</p>
+    {{/if}}
 </section>
-{{/if}}
-{{#if (or categories author_count)}}
-<nav class="library-section browse-links" aria-label="Browse library">
-    {{#if author_count}}<a class="btn secondary" href="authors.html">Authors ({{author_count}}) →</a>{{/if}}
-    {{#if categories}}<a class="btn secondary" href="categories.html">Categories ({{category_count}}) →</a>{{/if}}
-</nav>
-{{/if}}
 {{#if info.description}}
 <section class="library-section container-md">
-    <h2 class="section-title pb-md">About this registry</h2>
+    <h2 class="m-none">About this registry</h2>
     <div>{{{md info.description}}}</div>
 </section>
 {{/if}}

@@ -1,8 +1,9 @@
 {{#> layouts/main.hbs title=(concat "Category: " category.name) active_page="categories"}}
-<div class="container">
-    <section class="long-section">
-        <h1>{{category.name}}</h1>
-        <p>{{total_count}} matching {{#if (eq total_count 1)}}asset{{else}}assets{{/if}}.</p>
+<div class="asset-catalog">
+    <a class="collection-back" href="categories.html">← All categories</a>
+    <section class="row wrap align-center justify-between gap-sm mb-md">
+        <h1 class="m-none">{{category.name}}</h1>
+        <p class="m-none">{{total_count}} matching {{#if (eq total_count 1)}}asset{{else}}assets{{/if}}.</p>
     </section>
     <section class="section mt-md">
         <ul class="col gap-sm p-none">

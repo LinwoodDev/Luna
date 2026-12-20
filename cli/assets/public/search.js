@@ -1,49 +1,46 @@
-function renderCategories(allCategories, included, excluded, onUpdate) {
-  const container = document.getElementById("search-categories");
-  if (!container) return;
+function renderResult(template, { key, href, title, preview, detail, description }) {
+  const node = template.cloneNode(true);
+  node.removeAttribute("id");
+  node.style.display = "";
+  const link = node.querySelector(".search-link");
+  const heading = node.querySelector(".search-title");
+  const caption = document.createElement("small");
+  link.href = href;
+  heading.textContent = title;
+  caption.textContent = detail;
+  heading.after(caption);
 
-  container.replaceChildren();
-  for (const category of allCategories) {
-    const row = document.createElement("label");
-    row.className = "row align-center justify-between gap-sm";
-    row.textContent = category;
-    const select = document.createElement("select");
-    select.dataset.category = category;
-    select.add(new Option("Any", ""));
-    select.add(new Option("Include", "include"));
-    select.add(new Option("Exclude", "exclude"));
-    select.value = excluded.includes(category) ? "exclude"
-      : included.includes(category) ? "include" : "";
-    select.addEventListener("change", onUpdate);
-    row.append(select);
-    container.append(row);
-  }
+  const summary = node.querySelector(".search-description") || document.createElement("span");
+  summary.className = "search-description";
+  summary.textContent = description || "";
+  summary.hidden = !description;
+  caption.after(summary);
 
-  const filtersEl = document.getElementById("search-filters");
-  if (filtersEl) {
-    filtersEl.hidden = false;
+  const icon = document.createElement(preview ? "img" : "span");
+  icon.className = "asset-icon";
+  if (preview) {
+    icon.alt = "";
+    icon.loading = "lazy";
+    icon.src = preview;
+  } else {
+    icon.classList.add("asset-initial");
+    const hue = new TextEncoder().encode(key).reduce((h, byte) => (31 * h + byte) % 360, 0);
+    icon.style.setProperty("--hue", hue);
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = Array.from(title.trim())[0] || "?";
   }
+  link.prepend(icon);
+  return node;
 }
 
-function populateResult(node, href, title, description) {
-  const link = node.querySelector(".search-link");
-  const titleElement = node.querySelector(".search-title");
-  if (!link || !titleElement) return false;
-
-  link.href = href;
-  titleElement.textContent = title;
-
-  let descriptionElement = node.querySelector(".search-description");
-  if (!descriptionElement && description) {
-    descriptionElement = document.createElement("span");
-    descriptionElement.className = "search-description";
-    titleElement.parentElement?.appendChild(descriptionElement);
-  }
-  if (descriptionElement) {
-    descriptionElement.textContent = description;
-    descriptionElement.hidden = !description;
-  }
-  return true;
+// Keep the last query in this tab, local to the hosted registry.
+const searchPage = new URL("search.html", document.baseURI).href;
+export function lastSearch() {
+  const url = new URL(searchPage);
+  try {
+    url.search = sessionStorage.getItem(searchPage) || "";
+  } catch { /* The URL still restores filters if session storage is disabled. */ }
+  return url.href;
 }
 
 export async function initSearch() {
@@ -58,7 +55,7 @@ export async function initSearch() {
   const hasParams = params.has("assets") || params.has("authors");
   const sort = document.getElementById("search-sort");
   if (sort) {
-    sort.value = params.get("sort") === "reverse" ? "reverse" : "name";
+    sort.value = ["reverse", "author"].includes(params.get("sort")) ? params.get("sort") : "name";
     sort.addEventListener("change", performSearch);
   }
   const assets = !hasParams || params.get("assets") === "on";
@@ -72,25 +69,125 @@ export async function initSearch() {
     });
   }
 
-  const includedCategories = params.getAll("include_category");
-  const excludedCategories = params.getAll("exclude_category");
+  const categories = new Map();
+  const pickers = ["include", "exclude"].map(mode => {
+    const picker = document.getElementById("search-" + mode);
+    for (const name of params.getAll(mode + "_category")) categories.set(name, mode);
+    picker.addEventListener("change", () => {
+      if (!picker.value) return;
+      categories.set(picker.value, mode);
+      updateFilters();
+    });
+    return { picker, mode };
+  });
 
   // keep form inputs filled after submit
   const searchInput = document.getElementById("search-input");
+  const fallback = document.getElementById("search-fallback");
+  if (fallback) fallback.hidden = true;
+  if (searchInput.form) searchInput.form.hidden = false;
+  resultsSection.hidden = false;
+  if (searchInput.autofocus) searchInput.focus({ preventScroll: true });
+  const advanced = document.getElementById("search-advanced");
+  const collection = document.getElementById("search-collection");
+  const type = document.getElementById("search-type");
+  const authorFilter = document.getElementById("search-author");
+  const fields = [collection, type, authorFilter].filter(Boolean);
+  if (collection) {
+    collection.value = params.get("collection") || "";
+    if (!collection.value) collection.value = "";
+  }
+  advanced.open = params.get("advanced") === "1";
+  advanced.addEventListener("toggle", updateFilters);
+
+  let collections = {};
+  function updateTypes(selected) {
+    if (!type) return;
+    const types = Object.entries(collections[collection.value]?.types || {});
+    type.replaceChildren(new Option("All types", ""));
+    for (const [id, kind] of types) type.add(new Option(kind.name, id));
+    type.value = types.length > 1 && types.some(([id]) => id === selected) ? selected : "";
+    document.getElementById("search-type-field").hidden = types.length < 2;
+  }
+
+  for (const field of fields) {
+    field.addEventListener("change", () => {
+      if (field === collection) updateTypes(type.value);
+      updateFilters();
+    });
+  }
+
   let searchTimer;
-  const scheduleSearch = () => {
+  searchInput.value = params.get("q") || "";
+  searchInput.form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    window.clearTimeout(searchTimer);
+    performSearch();
+  });
+  searchInput.addEventListener("input", () => {
     window.clearTimeout(searchTimer);
     searchTimer = window.setTimeout(performSearch, 120);
-  };
+  });
 
-  if (searchInput) {
-    searchInput.value = params.get("q") || "";
-    searchInput.form?.addEventListener("submit", (event) => {
-      event.preventDefault();
-      performSearch();
+  const active = document.getElementById("search-active");
+  const clear = document.getElementById("search-clear");
+  const filterLabel = advanced.querySelector("summary");
+  function addChip(label, onRemove) {
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn secondary";
+    remove.textContent = label + " ×";
+    remove.setAttribute("aria-label", "Remove filter: " + label);
+    remove.addEventListener("click", () => {
+      onRemove();
+      updateFilters();
+      (active.hidden ? filterLabel : active.firstElementChild).focus();
     });
-    searchInput.addEventListener("input", scheduleSearch);
+    clear.before(remove);
   }
+
+  function matchesCollection(item) {
+    return (!collection?.value || item.collection === collection.value) &&
+      (!type?.value || item.type === type.value);
+  }
+
+  function updateFilters() {
+    if (!assetsData) return;
+    const available = new Set(assetsData.filter(matchesCollection).flatMap(item => item.categories || []));
+    document.getElementById("search-filters").hidden = !available.size;
+    for (const { picker, mode } of pickers) {
+      picker.options.length = 1;
+      for (const name of [...available].sort()) {
+        const option = new Option(name, name);
+        option.disabled = categories.get(name) === mode;
+        picker.add(option);
+      }
+    }
+
+    active.replaceChildren(clear);
+    for (const select of fields) {
+      if (advanced.open || !select.value) continue;
+      addChip(select.selectedOptions[0].textContent, () => {
+        select.value = "";
+        if (select === collection) updateTypes("");
+      });
+    }
+    for (const [name, mode] of categories) {
+      const label = (mode === "exclude" ? "Exclude " : "Include ") + name;
+      addChip(label, () => categories.delete(name));
+    }
+    active.hidden = !categories.size && !fields.some(field => field.value);
+    performSearch();
+  }
+
+  clear.addEventListener("click", () => {
+    for (const select of fields) select.value = "";
+    categories.clear();
+    updateTypes("");
+    updateFilters();
+    filterLabel.focus();
+  });
+
   let assetsData;
   let authorsData = [];
 
@@ -103,27 +200,24 @@ export async function initSearch() {
     for (const button of buttons) {
       button.setAttribute("aria-pressed", String(button.dataset.results === scope));
     }
-    for (const link of document.querySelectorAll("#search-collections a")) {
-      const target = new URL(link.href);
-      if (query) target.searchParams.set("q", searchInput.value.trim());
-      else target.searchParams.delete("q");
-      link.href = target.href;
-    }
-
     const includedCategories = [];
     const excludedCategories = [];
-    for (const select of document.querySelectorAll("#search-categories select")) {
-      if (select.value === "include") includedCategories.push(select.dataset.category);
-      if (select.value === "exclude") excludedCategories.push(select.dataset.category);
+    for (const [name, mode] of categories) {
+      (mode === "include" ? includedCategories : excludedCategories).push(name);
     }
 
-    const filterLabel = document.getElementById("search-filters")?.closest("details")?.querySelector("summary");
-    const count = includedCategories.length + excludedCategories.length;
-    if (filterLabel) filterLabel.textContent = count ? `Category filters (${count})` : "Category filters";
+    const restricted = fields.some(field => field.value) || includedCategories.length || excludedCategories.length;
 
     // Update URL
     const url = new URL(window.location);
+    for (const field of fields) {
+      if (field.value) url.searchParams.set(field.name, field.value);
+      else url.searchParams.delete(field.name);
+    }
+    if (advanced.open) url.searchParams.set("advanced", "1");
+    else url.searchParams.delete("advanced");
     if (sort?.value === "reverse") url.searchParams.set("sort", "reverse");
+    else if (sort?.value === "author") url.searchParams.set("sort", "author");
     else url.searchParams.delete("sort");
     if (query) url.searchParams.set("q", searchInput.value.trim());
     else url.searchParams.delete("q");
@@ -138,6 +232,9 @@ export async function initSearch() {
       url.searchParams.append("exclude_category", c)
     );
     if (url.href !== location.href) history.replaceState(history.state, "", url);
+    try {
+      sessionStorage.setItem(searchPage, url.search);
+    } catch { /* Search remains shareable via the URL. */ }
     // Relative fragments normally resolve against the library's <base> URL.
     const skip = document.querySelector(".skip-link");
     if (skip) skip.href = url.pathname + url.search + "#content";
@@ -145,157 +242,127 @@ export async function initSearch() {
     if (emptySection) emptySection.hidden = true;
     resultsSection.hidden = false;
 
-    const assetMatches = assetsData.filter((item) => {
-      const itemCats = item.categories || [];
-
-      if (excludedCategories.some((cat) => itemCats.includes(cat))) {
-        return false;
-      }
-
-      if (includedCategories.length > 0) {
-        if (!includedCategories.some((cat) => itemCats.includes(cat))) {
-          return false;
-        }
-      }
-
-      if (!query) return true;
-
-      const hay = [item.id, item.collection, item.type, item.collectionName, item.typeName, item.name, item.display_name, item.license, item.summary, item.description, ...itemCats]
-        .join(" ")
-        .toLowerCase();
-      return words.every(word => hay.includes(word));
-    });
-
-    const matchingAuthors = new Set(assetMatches.map((item) => item.author));
-    const authorMatches = authorsData.filter((author) => {
-      if (count && !matchingAuthors.has(author.name)) return false;
-      if (!query) return true;
-      return [author.name, author.display_name || "", author.description || ""]
-        .join(" ")
-        .toLowerCase()
-        .includes(query);
-    });
+    // Category restrictions select eligible authors before the text query
+    // is applied independently to asset metadata and author profiles.
+    const eligible = restricted ? assetsData.filter(item => {
+      if (!matchesCollection(item)) return false;
+      if (authorFilter.value && item.author !== authorFilter.value) return false;
+      const categories = item.categories || [];
+      return !excludedCategories.some(cat => categories.includes(cat)) &&
+        (!includedCategories.length || includedCategories.some(cat => categories.includes(cat)));
+    }) : assetsData;
+    const matchesText = fields => {
+      const text = fields.join(" ").toLowerCase();
+      return words.every(word => text.includes(word));
+    };
+    const assetMatches = includeAssets ? eligible.filter(item => !query || matchesText([
+      item.id, item.collection, item.type, item.collectionName, item.typeName, item.name,
+      item.display_name, item.license, item.summary, item.description, `@${item.author}`, ...(item.categories || []),
+    ])) : [];
+    const matchingAuthors = includeAuthors && (collection?.value || includedCategories.length || excludedCategories.length) ? new Set(eligible.map(item => item.author)) : null;
+    const authorMatches = includeAuthors ? authorsData.filter(author =>
+      (!matchingAuthors || matchingAuthors.has(author.name)) &&
+      (!authorFilter.value || authorFilter.value === author.name) &&
+      (!query || matchesText([`@${author.name}`, author.display_name, author.description]))
+    ) : [];
 
     const direction = sort?.value === "reverse" ? -1 : 1;
     const compare = (a, b) => direction * (a.display_name || a.name)
       .localeCompare(b.display_name || b.name);
-    assetMatches.sort(compare);
+    assetMatches.sort((a, b) => (sort?.value === "author" && a.author.localeCompare(b.author)) || compare(a, b));
     authorMatches.sort(compare);
 
     statusEl.textContent = "";
     statusEl.style.display = "none";
     listEl.innerHTML = "";
 
-    if (includeAssets && assetMatches.length) {
+    function groupHeading(text) {
+      if (!assetMatches.length || !authorMatches.length) return;
       const heading = document.createElement("li");
       heading.className = "h3 bold";
-      heading.textContent = "Assets";
+      heading.textContent = text;
       listEl.appendChild(heading);
-      assetMatches.forEach((item) => {
-        const node = template.cloneNode(true);
-        node.id = "";
-        node.style.display = "";
-        const href =
-          encodeURIComponent(item.author || "unknown") +
-          "/" +
-          encodeURIComponent(item.name) + "/";
-        if (populateResult(node, href, item.display_name || item.name, item.summary || "")) {
-          const detail = document.createElement("small");
-          detail.textContent = [item.collectionName, item.typeName, `@${item.author}`, item.current_version.name].filter(Boolean).join(" · ");
-          node.querySelector(".search-title").after(detail);
-          const preview = item.thumbnail?.url || item.previews?.[0]?.url;
-          const icon = document.createElement(preview ? "img" : "span");
-          icon.className = "asset-icon";
-          if (preview) {
-            icon.alt = "";
-            icon.loading = "lazy";
-            icon.src = preview;
-          } else {
-            icon.classList.add("asset-initial");
-            const hue = new TextEncoder().encode(item.id).reduce((h, byte) => (31 * h + byte) % 360, 0);
-            icon.style.setProperty("--hue", hue);
-            icon.setAttribute("aria-hidden", "true");
-            icon.textContent = Array.from((item.display_name || item.name).trim())[0] || "?";
-          }
-          node.querySelector(".search-link").prepend(icon);
-          listEl.appendChild(node);
-        }
-      });
     }
 
-    if (includeAuthors && authorMatches.length) {
-      const heading = document.createElement("li");
-      heading.className = "h3 bold";
-      heading.textContent = "Authors";
-      listEl.appendChild(heading);
-      authorMatches.forEach((author) => {
-        const node = template.cloneNode(true);
-        node.id = "";
-        node.style.display = "";
-        if (populateResult(
-          node,
-          encodeURIComponent(author.name) + "/",
-          author.display_name || author.name,
-          author.description || `@${author.name}`,
-        )) {
-          listEl.appendChild(node);
-        }
-      });
+    groupHeading("Assets");
+    for (const item of assetMatches) {
+      listEl.append(renderResult(template, {
+        key: item.id,
+        href: encodeURIComponent(item.author) + "/" + encodeURIComponent(item.name) + "/",
+        title: item.display_name || item.name,
+        detail: [item.collectionName, item.typeName, `@${item.author}`, item.current_version.name].filter(Boolean).join(" · "),
+        description: item.summary,
+        preview: item.thumbnail?.url || item.previews?.[0]?.url,
+      }));
     }
 
-    const hasResults = (includeAssets && assetMatches.length > 0) || (includeAuthors && authorMatches.length > 0);
+    groupHeading("Authors");
+    for (const author of authorMatches) {
+      listEl.append(renderResult(template, {
+        key: author.name,
+        href: encodeURIComponent(author.name) + "/",
+        title: author.display_name || author.name,
+        detail: `@${author.name}`,
+        description: author.description,
+        preview: author.avatar?.url,
+      }));
+    }
 
-    if (!hasResults) {
+    const resultCount = assetMatches.length + authorMatches.length;
+    if (!resultCount) {
       resultsSection.hidden = true;
       if (emptySection) emptySection.hidden = false;
     } else {
-      const resultCount =
-        (includeAssets ? assetMatches.length : 0) +
-        (includeAuthors ? authorMatches.length : 0);
       statusEl.textContent = `${resultCount} ${resultCount === 1 ? "result" : "results"}`;
       statusEl.style.display = "block";
     }
   }
 
-  try {
-    // Revalidate the browser's cached index with ETag or Last-Modified.
-    const res = await fetch("index-v1.json", { cache: "no-cache" });
-    if (!res.ok) throw new Error(`The registry returned HTTP ${res.status}.`);
-    const data = await res.json();
-    if (!searchInput.isConnected) return;
-    assetsData = (data.assets || []).map(item => {
-      const collection = data.collections?.[item.collection];
-      return {
-        ...item,
-        collectionName: collection?.name,
-        typeName: collection?.types?.[item.type]?.name,
-      };
-    });
-    authorsData = data.authors || [];
-
-    // Extract all unique categories
-    const allCategories = new Set();
-    assetsData.forEach((asset) => {
-      if (asset.categories) {
-        asset.categories.forEach((c) => allCategories.add(c));
+  const recovery = document.getElementById("search-recovery");
+  const retry = document.getElementById("search-retry");
+  retry?.addEventListener("click", () => {
+    searchInput.focus();
+    loadIndex();
+  });
+  async function loadIndex() {
+    if (recovery) recovery.hidden = true;
+    statusEl.textContent = "Loading…";
+    try {
+      // Revalidate the browser's cached index with ETag or Last-Modified.
+      const res = await fetch("index-v1.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(`The registry returned HTTP ${res.status}.`);
+      const data = await res.json();
+      if (!searchInput.isConnected) return;
+      collections = data.collections || {};
+      updateTypes(params.get("type"));
+      assetsData = (data.assets || []).map(item => {
+        const collection = data.collections?.[item.collection];
+        return {
+          ...item,
+          collectionName: collection?.name,
+          typeName: collection?.types?.[item.type]?.name,
+        };
+      });
+      authorsData = data.authors || [];
+      for (const author of authorsData) {
+        const label = author.display_name ? `${author.display_name} (@${author.name})` : `@${author.name}`;
+        authorFilter.add(new Option(label, author.name));
       }
-    });
-    if (includedCategories.length || excludedCategories.length) {
-      const details = document.getElementById("search-filters")?.closest("details");
-      if (details) details.open = true;
-    }
-    renderCategories(
-      Array.from(allCategories).sort(),
-      includedCategories,
-      excludedCategories,
-      performSearch
-    );
+      authorFilter.value = params.get("author") || "";
+      if (!authorFilter.value) authorFilter.value = "";
 
-    performSearch();
-  } catch (err) {
-    console.error(err);
-    resultsSection.hidden = false;
-    statusEl.style.display = "block";
-    statusEl.textContent = "The registry could not be loaded. Please try again.";
+      const allCategories = new Set(assetsData.flatMap(item => item.categories || []));
+      for (const name of categories.keys()) {
+        if (!allCategories.has(name)) categories.delete(name);
+      }
+      updateFilters();
+    } catch (err) {
+      console.error(err);
+      if (recovery) recovery.hidden = false;
+      resultsSection.hidden = false;
+      statusEl.style.display = "block";
+      statusEl.textContent = "The registry could not be loaded.";
+    }
   }
+  return loadIndex();
 }

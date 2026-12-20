@@ -525,6 +525,7 @@ pub fn generate_docs(
     for (id, collection) in &data.info.collections {
         let mut ctx = base_context.clone();
         ctx.insert("collection".into(), json!(collection));
+        ctx.insert("collection_id".into(), json!(id));
         ctx.insert(
             "collection_path".into(),
             json!(format!("collections/{id}.html")),

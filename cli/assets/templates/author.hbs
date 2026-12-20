@@ -1,5 +1,6 @@
 {{#> layouts/main.hbs active_page="" title=(display author)}}
 <div class="asset-catalog">
+    <a class="collection-back" hidden href="search.html">← Back to results</a>
     <section class="author-profile col gap-sm" aria-label="Author profile">
         <div class="row align-center gap-sm">
             {{> components/icon.hbs image=author.avatar.url title=(display author) key=author.name}}
@@ -20,7 +21,7 @@
         </div>
         {{/if}}
     </section>
-    <section aria-label="Author assets">
+    <section class="author-assets" aria-label="Author assets">
         <h2 class="m-none mb-sm">Published assets ({{len assets}})</h2>
         <ul class="col gap-sm p-none">
             {{#each assets}}

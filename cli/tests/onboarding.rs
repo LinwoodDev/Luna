@@ -247,6 +247,11 @@ fn mixed_thumbnails_and_dates_are_available_in_static_html_and_json() {
     let html = fs::read_to_string(site.join("example/hello/index.html")).unwrap();
     assert!(html.contains("<time>2026-01-03</time>"));
     assert!(html.contains("Preview 1 of Hello, Luna!"));
+    assert!(html.contains(r#"aria-current="page" href="example/hello/""#));
+    assert!(html.contains(r#"id="downloadBtn""#));
+    assert!(html.contains(r#"href="example/hello/download.html""#));
+    assert!(html.contains(r#"href="example/hello/changes.html""#));
+    assert!(site.join("example/hello/changes.html").exists());
     assert!(html.contains(r#"type="module" src="navigation.js""#));
     for script in ["navigation.js", "search.js", "download.js"] {
         assert!(site.join(script).is_file());
@@ -317,6 +322,7 @@ fn changelog_links_each_release_once() {
     registry.ok(&["build", "--bundle", "all"]);
     let site = registry.file("output/docs");
     let html = fs::read_to_string(site.join("example/hello/changes.html")).unwrap();
+    assert!(html.contains(r#"aria-current="page" href="example/hello/changes.html""#));
     assert_eq!(html.matches("aria-label=\"Download ").count(), 2);
     assert!(!html.contains("href=\"example/hello/download.html\""));
     assert!(html.contains("First beta"));
@@ -537,6 +543,12 @@ pack = {{ name = "Packs", categories = ["Boards"] }}
     registry.ok(&["build", "--base-path", "/library/"]);
     let read = |file: &str| fs::read_to_string(registry.file("output/docs").join(file)).unwrap();
     let href = "collections/notes.html?type=brush&amp;category=A+%2B+B";
+    let search = read("search.html");
+    assert!(search.contains(r#"href="assets.html""#));
+    assert!(search.contains(r#"value="notes">Notes</option>"#));
+    assert!(search.contains(r#"id="search-advanced""#));
+    assert!(read("collections/notes.html").contains(r#"id="collection-sort""#));
+    assert!(read("example/hello/index.html").contains(r#"class="download-details""#));
     for page in [
         "collections/notes.html",
         "example/hello/index.html",
