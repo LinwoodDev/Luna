@@ -547,8 +547,9 @@ pack = {{ name = "Packs", categories = ["Boards"] }}
     assert!(search.contains(r#"href="assets.html""#));
     assert!(search.contains(r#"value="notes">Notes</option>"#));
     assert!(search.contains(r#"id="search-advanced""#));
+    assert!(search.contains(r#"id="search-categories""#));
     assert!(read("collections/notes.html").contains(r#"id="collection-sort""#));
-    assert!(read("example/hello/index.html").contains(r#"class="download-details""#));
+    assert!(read("example/hello/index.html").contains(r#"class="btn secondary download-details""#));
     for page in [
         "collections/notes.html",
         "example/hello/index.html",

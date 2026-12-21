@@ -45,19 +45,15 @@
                 </label>
             </div>
             <div id="search-filters" hidden class="mt-sm">
-                <div class="search-fields">
-                    <label>Include
-                        <select id="search-include"><option value="">Add category…</option></select>
-                    </label>
-                    <label>Exclude
-                        <select id="search-exclude"><option value="">Add category…</option></select>
-                    </label>
+                <div class="row wrap gap-xs align-center">
+                    <strong>Categories</strong>
+                    <small>Select to include, − to exclude. Select again to clear.</small>
                 </div>
-                <small>Match any included category and skip excluded ones.</small>
+                <div id="search-categories" class="row wrap gap-xs mt-sm" role="group" aria-label="Categories"></div>
             </div>
         </details>
         <div id="search-active" class="row wrap gap-xs align-center" role="group" aria-label="Applied filters" hidden>
-            <button type="button" class="btn" id="search-clear">Clear filters</button>
+            <button type="button" class="btn secondary" id="search-clear">Clear filters</button>
         </div>
     </form>
     <section id="search-results" hidden>

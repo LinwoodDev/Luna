@@ -13,24 +13,22 @@
             {{#if asset.current_version.published}}<time>{{asset.current_version.published}}</time>{{/if}}
         </div>
         {{#if asset.categories}}
-        <nav class="row wrap gap-sm" aria-label="Categories">
+        <nav class="row wrap gap-xs" aria-label="Categories">
             {{#each asset.categories}}
             {{#if ../asset.collection}}
-            <a href="collections/{{../asset.collection}}.html?type={{query_value ../asset.type}}&amp;category={{query_value this}}">{{this}}</a>
+            <a class="btn secondary" href="collections/{{../asset.collection}}.html?type={{query_value ../asset.type}}&amp;category={{query_value this}}">{{this}}</a>
             {{else}}
-            <a href="categories/{{slug this}}.html">{{this}}</a>
+            <a class="btn secondary" href="categories/{{slug this}}.html">{{this}}</a>
             {{/if}}
             {{/each}}
         </nav>
         {{/if}}
-        <small><a class="download-details" href="{{asset.id}}/download.html">Download details &amp; checksum</a></small>
-        {{#if (or asset.website asset.source asset.sponsor)}}
-        <div class="row wrap gap-sm">
-            {{#if asset.website}}<a href="{{asset.website}}" target="_blank" rel="noopener noreferrer">Website</a>{{/if}}
-            {{#if asset.source}}<a href="{{asset.source}}" target="_blank" rel="noopener noreferrer">Source</a>{{/if}}
-            {{#if asset.sponsor}}<a href="{{asset.sponsor}}" target="_blank" rel="noopener noreferrer">Sponsor</a>{{/if}}
+        <div class="row wrap gap-xs">
+            <a class="btn secondary download-details" href="{{asset.id}}/download.html">Download details &amp; checksum</a>
+            {{#if asset.website}}<a class="btn secondary" href="{{asset.website}}" target="_blank" rel="noopener noreferrer">Website</a>{{/if}}
+            {{#if asset.source}}<a class="btn secondary" href="{{asset.source}}" target="_blank" rel="noopener noreferrer">Source</a>{{/if}}
+            {{#if asset.sponsor}}<a class="btn secondary" href="{{asset.sponsor}}" target="_blank" rel="noopener noreferrer">Sponsor</a>{{/if}}
         </div>
-        {{/if}}
     </div>
 </div>
 {{/layouts/asset.hbs}}

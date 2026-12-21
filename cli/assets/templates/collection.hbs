@@ -31,9 +31,9 @@
     </div>
     <div class="collection-toolbar row wrap align-center justify-between gap-xs">
         <p id="collection-count" class="m-none" aria-live="polite">{{len assets}} assets</p>
-        <div class="row gap-xs align-center">
-            <a id="collection-advanced" href="search.html?collection={{collection_id}}&amp;advanced=1&amp;assets=on" hidden>Advanced search</a>
-            <a id="collection-reset" href="{{route_path}}" aria-label="Clear search and filters" hidden>Clear</a>
+        <div class="row wrap gap-xs align-center">
+            <a class="btn secondary" id="collection-advanced" href="search.html?collection={{collection_id}}&amp;advanced=1&amp;assets=on" hidden>Advanced search</a>
+            <a class="btn secondary" id="collection-reset" href="{{route_path}}" aria-label="Clear search and filters" hidden>Clear</a>
             <select id="collection-sort" aria-label="Sort assets" hidden>
                 <option value="name">Name (A–Z)</option>
                 <option value="reverse">Name (Z–A)</option>

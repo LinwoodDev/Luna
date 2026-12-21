@@ -1,16 +1,16 @@
 {{#> layouts/main.hbs title=(display asset) active_page="assets"}}
 <article class="asset-page">
     {{#if collection_path}}
-    <a class="collection-back" href="{{collection_path}}">← {{asset_collection.name}}</a>
+    <a class="btn secondary collection-back" href="{{collection_path}}">← {{asset_collection.name}}</a>
     {{else}}
-    <a class="collection-back" hidden href="search.html">← Back to results</a>
+    <a class="btn secondary collection-back" hidden href="search.html">← Back to results</a>
     {{/if}}
     <div class="asset-heading">
         <section class="asset-header row align-center gap-sm" aria-label="Asset header">
             {{> components/thumbnail.hbs asset}}
-            <div class="flex">
+            <div class="flex row wrap align-center gap-sm">
                 <h1 class="m-none">{{display asset}}</h1>
-                <a href="{{asset.author}}/">@{{asset.author}}</a>
+                <a class="btn secondary" href="{{asset.author}}/">@{{asset.author}}</a>
             </div>
         </section>
         {{#unless (eq activeTab "download")}}

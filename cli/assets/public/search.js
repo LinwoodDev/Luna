@@ -70,16 +70,34 @@ export async function initSearch() {
   }
 
   const categories = new Map();
-  const pickers = ["include", "exclude"].map(mode => {
-    const picker = document.getElementById("search-" + mode);
+  const modes = ["include", "exclude"];
+  for (const mode of modes) {
     for (const name of params.getAll(mode + "_category")) categories.set(name, mode);
-    picker.addEventListener("change", () => {
-      if (!picker.value) return;
-      categories.set(picker.value, mode);
-      updateFilters();
-    });
-    return { picker, mode };
-  });
+  }
+
+  // Keep the same buttons mounted so toggling a filter preserves keyboard focus.
+  const categoryList = document.getElementById("search-categories");
+  function categoryControl(name) {
+    const group = document.createElement("div");
+    group.className = "category-toggle";
+    group.dataset.category = name;
+    for (const mode of modes) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn secondary";
+      button.dataset.mode = mode;
+      button.textContent = mode === "include" ? name : "−";
+      button.title = (mode === "include" ? "Include " : "Exclude ") + name;
+      button.setAttribute("aria-label", button.title);
+      button.addEventListener("click", () => {
+        if (categories.get(name) === mode) categories.delete(name);
+        else categories.set(name, mode);
+        updateFilters();
+      });
+      group.append(button);
+    }
+    return group;
+  }
 
   // keep form inputs filled after submit
   const searchInput = document.getElementById("search-input");
@@ -155,12 +173,11 @@ export async function initSearch() {
     if (!assetsData) return;
     const available = new Set(assetsData.filter(matchesCollection).flatMap(item => item.categories || []));
     document.getElementById("search-filters").hidden = !available.size;
-    for (const { picker, mode } of pickers) {
-      picker.options.length = 1;
-      for (const name of [...available].sort()) {
-        const option = new Option(name, name);
-        option.disabled = categories.get(name) === mode;
-        picker.add(option);
+    for (const group of categoryList.children) {
+      const name = group.dataset.category;
+      group.hidden = !available.has(name);
+      for (const button of group.children) {
+        button.setAttribute("aria-pressed", String(categories.get(name) === button.dataset.mode));
       }
     }
 
@@ -173,6 +190,7 @@ export async function initSearch() {
       });
     }
     for (const [name, mode] of categories) {
+      if (advanced.open && available.has(name)) continue;
       const label = (mode === "exclude" ? "Exclude " : "Include ") + name;
       addChip(label, () => categories.delete(name));
     }
@@ -352,6 +370,7 @@ export async function initSearch() {
       if (!authorFilter.value) authorFilter.value = "";
 
       const allCategories = new Set(assetsData.flatMap(item => item.categories || []));
+      categoryList.replaceChildren(...[...allCategories].sort().map(categoryControl));
       for (const name of categories.keys()) {
         if (!allCategories.has(name)) categories.delete(name);
       }
