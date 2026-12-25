@@ -13,6 +13,7 @@ use crate::{CreateAssetArgs, CreateAuthorArgs, CreateCommands, CreateRepositoryA
 #[folder = "../starter"]
 #[include = "README.md"]
 #[include = "CONTRIBUTING.md"]
+#[include = ".gitattributes"]
 #[include = ".gitignore"]
 #[include = ".github/**"]
 #[include = "content/**"]

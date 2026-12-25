@@ -34,10 +34,10 @@ jobs:
           runtime: node@26
           cache: true
           require-lockfile: true
-      - name: Test and build CLI
-        run: |
-          cargo test --workspace --all-features --locked
-          cargo build -p luna_cli --release --locked
+      - name: Test workspace
+        run: cargo test --workspace --all-features --locked
+      - name: Build release CLI
+        run: cargo build -p luna_cli --release --locked
       - name: Package Unix binary
         if: runner.os != 'Windows'
         shell: bash
@@ -45,6 +45,8 @@ jobs:
           mkdir -p dist
           target="$(rustc -vV | sed -n 's/^host: //p')"
           tar -czf "dist/luna-$target.tar.gz" -C target/release luna_cli
+          mkdir smoke
+          tar -xzf "dist/luna-$target.tar.gz" -C smoke
       - name: Package Windows binary
         if: runner.os == 'Windows'
         shell: pwsh
@@ -52,6 +54,18 @@ jobs:
           New-Item -ItemType Directory -Path dist
           $target = ((rustc -vV | Select-String '^host: ') -replace '^host: ', '').Trim()
           Compress-Archive -Path target/release/luna_cli.exe -DestinationPath "dist/luna-$target.zip"
+          Expand-Archive -Path "dist/luna-$target.zip" -DestinationPath smoke
+      - name: Test packaged CLI
+        shell: bash
+        run: |
+          cli="$PWD/smoke/luna_cli"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            cli+=.exe
+          fi
+          "$cli" init --path smoke/registry
+          cd smoke/registry
+          "$cli" check
+          "$cli" build --bundle all
       - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.platform }}

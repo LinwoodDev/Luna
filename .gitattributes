@@ -1,0 +1,2 @@
+example/content/**/*.svg text eol=lf
+cli/entrypoint.sh text eol=lf

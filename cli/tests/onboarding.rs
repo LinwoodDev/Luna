@@ -5,9 +5,38 @@ use std::{
     path::PathBuf,
     process::{Command, Output},
     sync::atomic::{AtomicUsize, Ordering},
+    time::{Duration, Instant},
 };
 
 static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
+
+fn serve_once(listener: TcpListener, response: &'static [u8]) -> std::thread::JoinHandle<()> {
+    std::thread::spawn(move || {
+        // A build can fail before reaching the remote asset.
+        listener.set_nonblocking(true).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let mut stream = loop {
+            match listener.accept() {
+                Ok((stream, _)) => break stream,
+                Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
+                    assert!(
+                        Instant::now() < deadline,
+                        "No request reached the test server"
+                    );
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                Err(err) => panic!("Failed to accept request: {err}"),
+            }
+        };
+        stream.set_nonblocking(false).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        let mut request = [0; 4096];
+        let _ = stream.read(&mut request);
+        stream.write_all(response).unwrap();
+    })
+}
 
 struct Registry(PathBuf);
 
@@ -60,6 +89,7 @@ fn starter_builds_with_optional_descriptions_and_pages_path() {
     for file in [
         "README.md",
         "CONTRIBUTING.md",
+        ".gitattributes",
         ".gitignore",
         ".github/workflows/registry.yml",
         ".github/ISSUE_TEMPLATE/bug_report.yml",
@@ -169,17 +199,7 @@ fn http_errors_fail_instead_of_being_published_as_files() {
     registry.ok(&["init"]);
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let url = format!("http://{}/missing.zip", listener.local_addr().unwrap());
-    let server = std::thread::spawn(move || {
-        let (mut stream, _) = listener.accept().unwrap();
-        stream
-            .set_read_timeout(Some(std::time::Duration::from_secs(5)))
-            .unwrap();
-        let mut request = [0; 4096];
-        let _ = stream.read(&mut request);
-        stream
-            .write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
-            .unwrap();
-    });
+
     registry.ok(&[
         "create",
         "asset",
@@ -190,6 +210,10 @@ fn http_errors_fail_instead_of_being_published_as_files() {
         "--sha256",
         &"0".repeat(64),
     ]);
+    let server = serve_once(
+        listener,
+        b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+    );
     let output = registry.run(&["build", "--bundle", "all"]);
     server.join().unwrap();
     assert!(!output.status.success());
@@ -417,14 +441,10 @@ fn rejects_remote_image_with_wrong_bytes() {
         "--avatar-sha256",
         &"0".repeat(64),
     ]);
-    let server = std::thread::spawn(move || {
-        let (mut stream, _) = listener.accept().unwrap();
-        let mut request = [0; 4096];
-        let _ = stream.read(&mut request);
-        stream
-            .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\nConnection: close\r\n\r\nabc")
-            .unwrap();
-    });
+    let server = serve_once(
+        listener,
+        b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\nConnection: close\r\n\r\nabc",
+    );
     let output = registry.run(&["build"]);
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("Checksum mismatch"));
