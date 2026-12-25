@@ -38,13 +38,16 @@ jobs:
         run: cargo test --workspace --all-features --locked
       - name: Build release CLI
         run: cargo build -p luna_cli --release --locked
+      - name: Collect third-party licenses
+        run: cargo run -p luna_cli --release --locked --example third_party_notices
       - name: Package Unix binary
         if: runner.os != 'Windows'
         shell: bash
         run: |
           mkdir -p dist
           target="$(rustc -vV | sed -n 's/^host: //p')"
-          tar -czf "dist/luna-$target.tar.gz" -C target/release luna_cli
+          cp LICENSE target/THIRD-PARTY-NOTICES.txt target/release/
+          tar -czf "dist/luna-$target.tar.gz" -C target/release luna_cli LICENSE THIRD-PARTY-NOTICES.txt
           mkdir smoke
           tar -xzf "dist/luna-$target.tar.gz" -C smoke
       - name: Package Windows binary
@@ -53,7 +56,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Path dist
           $target = ((rustc -vV | Select-String '^host: ') -replace '^host: ', '').Trim()
-          Compress-Archive -Path target/release/luna_cli.exe -DestinationPath "dist/luna-$target.zip"
+          Compress-Archive -Path target/release/luna_cli.exe, LICENSE, target/THIRD-PARTY-NOTICES.txt -DestinationPath "dist/luna-$target.zip"
           Expand-Archive -Path "dist/luna-$target.zip" -DestinationPath smoke
       - name: Test packaged CLI
         shell: bash
@@ -61,6 +64,11 @@ jobs:
           cli="$PWD/smoke/luna_cli"
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             cli+=.exe
+          fi
+          test -s smoke/LICENSE
+          test -s smoke/THIRD-PARTY-NOTICES.txt
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            test "$("$cli" --version)" = "luna_cli ${GITHUB_REF_NAME#v}"
           fi
           "$cli" init --path smoke/registry
           cd smoke/registry
@@ -85,6 +93,12 @@ jobs:
           pattern: release-*
           merge-multiple: true
           path: dist
+      - name: Generate and verify archive checksums
+        working-directory: dist
+        run: |
+          sha256sum luna-*.tar.gz luna-*.zip > SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 3
+          sha256sum --check SHA256SUMS
       - name: Create release and upload binaries
         env:
           GH_TOKEN: ${{ github.token }}
@@ -94,5 +108,9 @@ jobs:
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" dist/* --clobber
           else
-            gh release create "$RELEASE_TAG" dist/* --verify-tag --title "Luna $RELEASE_TAG" --generate-notes
+            flags=()
+            if [[ "$RELEASE_TAG" == *-* ]]; then
+              flags+=(--prerelease --latest=false)
+            fi
+            gh release create "$RELEASE_TAG" dist/* --verify-tag --title "Luna $RELEASE_TAG" --generate-notes "${flags[@]}"
           fi

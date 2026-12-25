@@ -17,11 +17,14 @@ ENV CI=true
 RUN pnpm install --frozen-lockfile
 WORKDIR /usr/src/luna
 COPY . .
-RUN cargo install --path ./cli --locked
+RUN cargo build --release --locked -p luna_cli
+RUN cargo run -p luna_cli --release --locked --example third_party_notices
 
 FROM alpine:latest
 RUN apk add --no-cache ca-certificates libgcc
-COPY --from=builder /usr/local/cargo/bin/luna_cli /usr/local/bin/luna_cli
+COPY --from=builder /usr/src/luna/target/release/luna_cli /usr/local/bin/luna_cli
+COPY --from=builder /usr/src/luna/LICENSE /usr/share/licenses/luna/LICENSE
+COPY --from=builder /usr/src/luna/target/THIRD-PARTY-NOTICES.txt /usr/share/licenses/luna/THIRD-PARTY-NOTICES.txt
 COPY cli/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]
