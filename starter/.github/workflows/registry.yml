@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate metadata
-        uses: LinwoodDev/Luna@develop
+        uses: LinwoodDev/Luna@4fde2ee59a9315cb5e69d3de13632028ea727e4b
         with:
           command: check
       - name: Set site path
@@ -38,7 +38,7 @@ jobs:
           esac
           echo "base_path=${LUNA_BASE_PATH:-$default_path}" >> "$GITHUB_OUTPUT"
       - name: Verify downloads and build site
-        uses: LinwoodDev/Luna@develop
+        uses: LinwoodDev/Luna@4fde2ee59a9315cb5e69d3de13632028ea727e4b
         with:
           command: build
           bundle: all

@@ -14,7 +14,7 @@ Alternatively, use the Docker image in an existing registry directory:
 docker run --rm -v "$PWD:/workspace" -w /workspace linwooddev/luna:dev check
 ```
 
-The `dev` image follows development builds. Use a release tag containing these features for production.
+The `dev` image follows development builds. After a release, replace `:dev` with the published tag, for example `linwooddev/luna:v0.1.0`.
 
 ## Create a project
 
@@ -25,7 +25,7 @@ luna_cli check
 luna_cli preview
 ```
 
-Open http://localhost:8000. The starter includes a working example asset, a README, contribution instructions, issue forms, a PR template, and a GitHub Actions workflow. `init` creates files; it does not create a remote GitHub repository or enable repository settings. Existing files are preserved. `--force` replaces only the root `config.toml`.
+Open http://127.0.0.1:8000. The starter includes a working example asset, a README, contribution instructions, issue forms, a PR template, and a GitHub Actions workflow. `init` creates files; it does not create a remote GitHub repository or enable repository settings. Existing files are preserved. `--force` replaces only the root `config.toml`.
 
 Change the registry name, summary, description, categories, and navigation links in `config.toml`. Remove `content/example/` once you have added your own assets.
 
@@ -74,7 +74,7 @@ sha256 = "REPLACE_WITH_THE_REAL_64_CHARACTER_DIGEST"
 
 The CLI writes the real digest when using `--file`; the placeholder above explains the field and must not be copied as a valid checksum. `name`, `author`, and `id` must agree with the directory names. Optional descriptions may be omitted. Include license and source information for contributors and users.
 
-Use `display_name` for the title visitors see and `license` for the asset license. Set `thumbnail` for an icon and `previews` for a list of full-size images. An asset without a thumbnail gets a colored initial based on its ID. It can still have full-size previews.
+Use `display_name` for the title visitors see and `license` for the terms shown next to the author on each asset tab. Set `thumbnail` for an icon and `previews` for a list of full-size images. An asset without a thumbnail gets a colored initial based on its ID. It can still have full-size previews.
 
 For a remote download, pass `--download-url https://example.com/my-pack.zip --sha256 YOUR_DIGEST` instead of `--file`. Replace the example URL and digest with real values. Without either option, `create asset` creates metadata for you to finish; fill in the URL and checksum before validating.
 
@@ -103,7 +103,7 @@ luna_cli check
 luna_cli preview
 ```
 
-`preview` builds a fresh temporary site on startup. Restart it after edits. By default it bundles all images and versions. Use `luna_cli preview --bundle images` to skip version downloads or `luna_cli preview --bundle none` to work offline.
+`preview` builds a fresh temporary site on startup. It listens on `127.0.0.1` by default. To share the preview on a trusted network, pass `--host` with your network interface’s IP address. Restart it after edits. By default it bundles all images and versions. Use `luna_cli preview --bundle images` to skip version downloads or `luna_cli preview --bundle none` to work offline.
 
 To save a site for publishing and inspect those exact files, run
 
@@ -115,6 +115,19 @@ luna_cli preview output/docs
 `check` validates metadata, names, URLs, and digest format. It does not download files. `build --bundle all` also downloads or copies files and verifies the actual bytes. Missing files, HTTP errors, and checksum mismatches fail the build. Image bundling also fails if a referenced image cannot be fetched. `--bundle none` builds without fetching files, which is useful when working offline, but does not verify downloads.
 
 `output/index-v1.json` keeps original download URLs. `output/docs/index-v1.json` contains the URLs of bundled files. Publish the entire `output/docs/` directory for a bundled registry. The `output/` directory is ignored by Git.
+
+### Choose what to bundle
+
+| Mode | Images | Local downloads | Remote downloads |
+| --- | --- | --- | --- |
+| `auto` (default for build and docs) | Copy | Copy and verify | Keep URLs |
+| `all` (default for preview) | Copy | Copy and verify | Fetch and verify |
+| `images` | Copy | Keep URLs | Keep URLs |
+| `none` | Keep URLs | Keep URLs | Keep URLs |
+
+Serve any unbundled local files yourself. For browser verification of unbundled remote downloads, the remote server must allow cross-origin requests.
+
+Luna tracks generated files in `output/docs/.luna-files.json`. Keep that file locally between builds. A successful rebuild removes obsolete generated pages and downloads while preserving unrelated files such as `CNAME`. If you are upgrading an older site without a manifest, build into a fresh directory with `luna_cli build output/new-site --bundle all`. Configure your host to remove old files when replacing the site.
 
 ## Publish with GitHub Pages
 
@@ -135,7 +148,7 @@ luna_cli preview output/docs
 
 Every PR validates metadata, verifies downloads, and builds the site. It uploads a `registry-site` artifact for review. Publishing runs only on `main`, after checks pass. Fork PRs do not need deployment secrets.
 
-The starter currently uses `LinwoodDev/Luna@develop`. Once a release containing these features is available, pin both references in `.github/workflows/registry.yml` to that release tag or a full commit SHA. Changes to your local Luna checkout must be pushed before remote workflows can use them.
+The starter pins both Luna steps in `.github/workflows/registry.yml` to one commit. Update the two references together when upgrading.
 
 For a different default branch, change the workflow's push branch and both publishing conditions. For a custom domain, set the repository variable `LUNA_BASE_PATH` to `/`. For other static hosts, run `luna_cli build --bundle all --base-path /` and upload `output/docs/`.
 

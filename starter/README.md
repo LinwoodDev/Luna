@@ -4,16 +4,16 @@ This registry includes a working sample asset, issue forms, pull request checks,
 
 ## Try it locally
 
-Install the current Luna CLI using the [installation guide](https://luna.linwood.dev/downloads/build-your-own/). The executable is named `luna_cli`; no Rust or Node.js installation is needed when using a downloaded binary or the Docker image.
+Install the current Luna CLI using the [installation guide](https://luna.linwood.dev/downloads/). The executable is named `luna_cli`; no Rust or Node.js installation is needed when using a downloaded binary or the Docker image.
 
 ```sh
 luna_cli check
 luna_cli preview
 ```
 
-Open http://localhost:8000. Restart the preview after edits. Run `luna_cli build --bundle all` to save the site and its bundled JSON index in `output/docs/`. `output/index-v1.json` contains the original download URLs; publish `output/docs/` when bundling files.
+Open http://127.0.0.1:8000. Restart the preview after edits. Run `luna_cli build --bundle all` to save the site and its bundled JSON index in `output/docs/`. `output/index-v1.json` contains the original download URLs; publish `output/docs/` when bundling files.
 
-Edit `config.toml` to set your registry name and summary. The sample is in `content/example/`; remove that directory when your own assets are ready. Sample content is available under CC0-1.0. Choose and document a license for your own assets.
+Edit `config.toml` to set your registry name and summary. The sample is in `content/example/`; remove that directory when your own assets are ready. Sample content is available under CC0-1.0. Set `license` in each asset’s `config.toml` to show its terms beside the author. Keep the sample’s `.gitattributes` rule while using the example so Git preserves its checksum on Windows.
 
 ## Add your first asset
 
@@ -43,6 +43,6 @@ Luna calculates SHA-256 for a local file. Use paths without spaces inside this r
 
 PRs upload a `registry-site` artifact for review and do not publish. Serve the artifact at the configured base path, or rebuild locally without `--base-path` to preview at localhost.
 
-The workflows use `LinwoodDev/Luna@develop` while these features are in development. Before production use, replace both references with a release tag containing these features or a full commit SHA; keep the references in sync.
+The validation and build steps pin Luna to the same commit. When upgrading, update both references in `.github/workflows/registry.yml` together.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for issues, pull requests, and version updates.

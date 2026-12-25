@@ -46,7 +46,7 @@ Use `luna_cli schema` to print the JSON Schema generated from the Rust API struc
 
 Use `luna_cli check` before publishing to catch duplicate IDs, missing authors, drifting asset IDs, invalid URLs, and invalid checksum formats. Use `luna_cli build --bundle all` to verify downloaded files against those checksums.
 
-The Rust API crate can be found [in the `api` folder of the git repository](https://github.com/LinwoodDev/Luna/tree/main/api).
+The Rust API crate can be found [in the `api` folder of the git repository](https://github.com/LinwoodDev/Luna/tree/develop/api).
 
 ## Collections and types
 

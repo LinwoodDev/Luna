@@ -6,9 +6,15 @@ Luna is a command-line tool named `luna_cli.exe`.
 
 ## Install
 
-Open the [GitHub releases](https://github.com/LinwoodDev/Luna/releases) and download a `.zip` archive for Windows matching your CPU architecture. Archive names include their Rust target, such as `x86_64-unknown-linux-gnu` or `aarch64-apple-darwin`. If your platform or architecture has no published binary yet, follow [Build your own](/downloads/build-your-own/).
+Open the [GitHub releases](https://github.com/LinwoodDev/Luna/releases) and download a `.zip` archive for Windows matching your CPU architecture. For Windows x64, look for `luna-x86_64-pc-windows-msvc.zip`. If your platform or architecture has no published binary yet, follow [Build your own](/downloads/build-your-own/).
 
-Extract the archive and add the directory containing `luna_cli.exe` to your PATH.
+Download `SHA256SUMS` from the same release and compare the hash for your archive. For example, run
+
+```powershell
+Get-FileHash -Algorithm SHA256 luna-x86_64-pc-windows-msvc.zip
+```
+
+Extract the archive only if the hash matches. Open the extracted folder and add the directory containing `luna_cli.exe` to your PATH.
 
 ```sh
 luna_cli.exe --version

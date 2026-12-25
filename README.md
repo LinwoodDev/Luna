@@ -28,7 +28,7 @@
 
 Luna builds a searchable asset library and a versioned JSON index from TOML files. Publish both on any static host. Visitors can browse previews and download files, and apps can read the [JSON index](https://luna.linwood.dev/docs/v1/api/) directly.
 
-**Luna is still in development.** The API may change before the first stable release. Avoid production use for now.
+Luna is preparing its first 0.1 release. Check [GitHub releases](https://github.com/LinwoodDev/Luna/releases) for published builds.
 
 ## Create your own registry
 
@@ -72,16 +72,19 @@ You can use Luna in your GitHub Actions workflow to generate your site.
 ```yaml
 steps:
   - uses: actions/checkout@v7
-  - uses: LinwoodDev/Luna@develop
+  - uses: LinwoodDev/Luna@4fde2ee59a9315cb5e69d3de13632028ea727e4b
     with:
       command: 'build'
+      bundle: 'all'
       path: 'output/docs'
       index_path: 'output/index-v1.json'
 ```
 
-This development example uses `@develop`; pin a release containing the required features or a full commit SHA for reproducible builds. The [starter workflow](starter/.github/workflows/registry.yml) validates PRs and publishes to GitHub Pages after merging.
+This example pins the Action to a reviewed commit. When upgrading, update the validation and build references together. The [starter workflow](starter/.github/workflows/registry.yml) validates PRs and publishes to GitHub Pages after merging.
 
-If you only want to generate the index or docs separately, you can use the `generate` or `docs` commands.
+Use `generate` or `docs` for the index or site alone. By default, `build` and `docs` bundle images and local downloads. Use `--bundle all` for a self-contained site with verified remote downloads.
+
+For `command: get` or `command: index`, set `inspect` to `assets` (default), `authors`, `asset` or `author`. Single-item lookups take a `name` such as `example/hello`. For `index`, use `path` to select the JSON file.
 
 ### Custom docs templates and public files
 

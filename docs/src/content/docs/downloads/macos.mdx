@@ -6,9 +6,15 @@ Luna is a command-line tool named `luna_cli`.
 
 ## Install
 
-Open the [GitHub releases](https://github.com/LinwoodDev/Luna/releases) and download a `.tar.gz` archive for macOS matching your CPU architecture. Archive names include their Rust target, such as `x86_64-unknown-linux-gnu` or `aarch64-apple-darwin`. If your platform or architecture has no published binary yet, follow [Build your own](/downloads/build-your-own/).
+Open the [GitHub releases](https://github.com/LinwoodDev/Luna/releases) and download a `.tar.gz` archive for macOS matching your CPU architecture. For macOS on Apple silicon, look for `luna-aarch64-apple-darwin.tar.gz`. If your platform or architecture has no published binary yet, follow [Build your own](/downloads/build-your-own/).
 
-Extract the archive and add the directory containing `luna_cli` to your PATH. macOS may ask you to approve a downloaded executable under Privacy & Security.
+Download `SHA256SUMS` from the same release and compare the hash for your archive. For example, run
+
+```sh
+shasum -a 256 luna-aarch64-apple-darwin.tar.gz
+```
+
+Extract the archive only if the hash matches. Open the extracted folder and add the directory containing `luna_cli` to your PATH. macOS may ask you to approve a downloaded executable under Privacy & Security.
 
 ```sh
 luna_cli --version

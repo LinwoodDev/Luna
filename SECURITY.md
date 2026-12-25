@@ -2,13 +2,7 @@
 
 ## Supported Versions
 
-| Version | Supported |     |
-| ------- | --------- | --- |
-| 0.1.0   | ⚠️         |     |
-
-Currently there is no version released yet.
-Because of that, there is also no main branch.
-Stay tuned for the first release!
+Check [GitHub releases](https://github.com/LinwoodDev/Luna/releases) for published versions. The first release targets 0.1.0. Include the output of `luna_cli --version` and your platform in reports. For development builds, include the commit SHA.
 
 ## Reporting a Vulnerability
 
@@ -19,14 +13,8 @@ Use [security@linwood.dev](mailto:security@linwood.dev) or [the github security 
 
 ## Version scheme
 
-The version scheme is based on [Semantic Versioning](https://semver.org/spec/v2.0.0.html). All stable versions will be released in stable branch while all alpha, beta and release candidates will be released in the nightly branch.
-There will be alphas, betas and release candidates on every major release, betas and release candidates on every minor release and release candidates on every patch release.
+The version scheme is based on [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release tags start with `v`, for example `v0.1.0`. Alpha, beta and release candidate tags include a prerelease suffix such as `-rc.1`.
 
-## Branches
+## Development builds
 
-| Name    | Support |                                                                                                  Description | Tag     |
-| :------ | :-----: | -----------------------------------------------------------------------------------------------------------: | ------- |
-| main    |    ✅    |                   This branch is production ready. It will be updated when a new stable version is released! | Stable  |
-| develop |    ⚠️    | This branch is only for testing and developing. Pull request for feature requests should only be added here! | Nightly |
-
-Read more about nightly [here](https://luna.linwood.dev/community/nightly).
+The `develop` branch tracks ongoing work. Use it for testing and contributions. See [development builds](https://luna.linwood.dev/community/nightly/) for installation options.
