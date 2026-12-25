@@ -17,6 +17,15 @@ COMMAND="${INPUT_COMMAND:-generate}"
 set -- "$COMMAND"
 
 case "$COMMAND" in
+    index|get)
+        if [ "$COMMAND" = index ] && [ -n "${INPUT_PATH:-}" ]; then
+            set -- "$@" "$INPUT_PATH"
+        fi
+        set -- "$@" "${INPUT_INSPECT:-assets}"
+        if [ -n "${INPUT_NAME:-}" ]; then
+            set -- "$@" "$INPUT_NAME"
+        fi
+        ;;
     generate|schema)
         if [ -n "${INPUT_PATH:-}" ]; then
             set -- "$@" "$INPUT_PATH"

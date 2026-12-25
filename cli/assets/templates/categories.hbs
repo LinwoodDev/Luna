@@ -7,7 +7,7 @@
         <ul class="category-grid gap-sm p-none">
           {{#each categories_summaries}}
             <li>
-              <a class="card secondary no-decoration text row align-center justify-between gap-sm" href="categories/{{slug name}}.html">
+              <a class="card secondary no-decoration text row align-center justify-between gap-sm" href="categories/{{this.slug}}.html">
                 <strong>{{name}}</strong>
                 <span class="category-count">{{count}} {{#if (eq count 1)}}asset{{else}}assets{{/if}} <span aria-hidden="true">→</span></span>
               </a>

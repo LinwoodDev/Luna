@@ -2,6 +2,7 @@ use clap::ValueEnum;
 use digest_io::IoWrapper;
 use sha2::{Digest, Sha256};
 use std::{
+    collections::{BTreeMap, BTreeSet},
     fs,
     io::Write,
     path::{Path, PathBuf},
@@ -42,9 +43,14 @@ pub enum DocsError {
 
 #[derive(ValueEnum, Clone, Debug, Default, PartialEq)]
 pub enum BundleStrategy {
+    /// Leave every URL unchanged.
     None,
-    #[default]
+    /// Bundle only images.
     Images,
+    /// Bundle images and local downloads, preserving remote download URLs.
+    #[default]
+    Auto,
+    /// Bundle images and verify every download, including remote files.
     All,
 }
 
@@ -198,11 +204,12 @@ fn collect_files(path: &Path) -> Result<Vec<PathBuf>, DocsError> {
 fn bundle_assets(
     data: &mut RepositoryData,
     output: &Path,
+    cache: &Path,
     strategy: &BundleStrategy,
 ) -> Result<(), DocsError> {
     let bundle_image = |image: &mut Resource, stem: &str| -> Result<(), DocsError> {
         let path = format!("assets/images/{stem}.{}", get_extension(&image.url));
-        image.url = download_asset(&image.url, output, &path, image.sha256.as_deref())?;
+        image.url = download_asset(&image.url, output, cache, &path, image.sha256.as_deref())?;
         Ok(())
     };
     if let Some(logo) = &mut data.info.logo {
@@ -228,11 +235,14 @@ fn bundle_assets(
             }
         }
 
-        if *strategy == BundleStrategy::All {
+        if matches!(strategy, BundleStrategy::All | BundleStrategy::Auto) {
             // Bundle Versions
             for version in std::iter::once(&mut asset.current_version)
                 .chain(asset.previous_versions.iter_mut())
             {
+                if *strategy == BundleStrategy::Auto && is_remote(&version.download_url) {
+                    continue;
+                }
                 let filename = url_filename(&version.download_url)
                     .unwrap_or_else(|| format!("{}.zip", version.name));
                 let rel_path = format!(
@@ -242,6 +252,7 @@ fn bundle_assets(
                 version.download_url = download_asset(
                     &version.download_url,
                     output,
+                    cache,
                     &rel_path,
                     Some(&version.sha256),
                 )?;
@@ -254,27 +265,29 @@ fn bundle_assets(
 fn download_asset(
     url: &str,
     output_root: &Path,
+    cache: &Path,
     rel_path: &str,
     expected_sha256: Option<&str>,
 ) -> Result<String, DocsError> {
-    let target_path = output_root.join(rel_path);
-
-    if let Some(expected) = expected_sha256
-        && is_remote(url)
-        && target_path.exists()
-        && calculate_sha256(&target_path).is_ok_and(|actual| actual.eq_ignore_ascii_case(expected))
+    if !Path::new(rel_path)
+        .components()
+        .all(|c| matches!(c, std::path::Component::Normal(_)))
     {
-        return Ok(format!("./{rel_path}"));
+        return Err(std::io::Error::other(format!("Invalid bundled file path: {rel_path}")).into());
     }
-
+    let target_path = output_root.join(rel_path);
+    let cached = cache.join(rel_path);
     if let Some(parent) = target_path.parent() {
         fs::create_dir_all(parent)?;
     }
 
-    let same_file = !is_remote(url)
-        && target_path.exists()
-        && fs::canonicalize(url)? == fs::canonicalize(&target_path)?;
-    if is_remote(url) {
+    if !is_remote(url) {
+        fs::copy(url, &target_path)?;
+    } else if let Some(expected) = expected_sha256
+        && calculate_sha256(&cached).is_ok_and(|actual| actual.eq_ignore_ascii_case(expected))
+    {
+        fs::copy(&cached, &target_path)?;
+    } else {
         let response = reqwest::blocking::Client::builder()
             .timeout(std::time::Duration::from_secs(60))
             .build()?
@@ -284,17 +297,12 @@ fn download_asset(
         let content = response.bytes()?;
         let mut file = fs::File::create(&target_path)?;
         file.write_all(&content)?;
-    } else if !same_file {
-        fs::copy(url, &target_path)?;
     }
 
     // Verify after download if checksum provided
     if let Some(expected) = expected_sha256 {
         let actual = calculate_sha256(&target_path)?;
         if !actual.eq_ignore_ascii_case(expected) {
-            if !same_file {
-                fs::remove_file(&target_path)?;
-            }
             return Err(DocsError::ChecksumMismatch {
                 path: rel_path.to_string(),
                 expected: expected.to_string(),
@@ -425,15 +433,17 @@ pub fn generate_docs(
         return Err(DocsError::InvalidBasePath);
     }
 
-    let output_path = Path::new(&output);
-    if !output_path.exists() {
-        fs::create_dir_all(output_path)?;
-    }
+    let destination = Path::new(&output);
+    fs::create_dir_all(destination)?;
+    let staging = tempfile::Builder::new()
+        .prefix(".luna-build-")
+        .tempdir_in(destination)?;
+    let output_path = staging.path();
 
     let mut data = data.clone();
 
     if bundle != BundleStrategy::None {
-        bundle_assets(&mut data, output_path, &bundle)?;
+        bundle_assets(&mut data, output_path, destination, &bundle)?;
     }
 
     let mut router = LunaRouter::new();
@@ -477,19 +487,24 @@ pub fn generate_docs(
     );
 
     // Build categories list and summaries
-    let mut all_categories: Vec<String> = if !data.info.categories.is_empty() {
-        data.info.categories.clone()
-    } else {
-        let mut set = std::collections::BTreeSet::new();
-        for a in &data.assets {
-            for c in &a.categories {
-                set.insert(c.clone());
-            }
+    let all_categories: BTreeSet<_> = data
+        .info
+        .categories
+        .iter()
+        .chain(data.assets.iter().flat_map(|asset| &asset.categories))
+        .cloned()
+        .collect();
+    let mut slugs = BTreeMap::new();
+    let mut used = BTreeSet::new();
+    for name in &all_categories {
+        let mut slug = slugify(name);
+        if slug.is_empty() || !used.insert(slug.clone()) {
+            // A double dash cannot occur in a normal slug.
+            slug = format!("category--{}", hex::encode(&Sha256::digest(name)[..12]));
         }
-        set.into_iter().collect()
-    };
-    // Ensure stable order
-    all_categories.sort();
+        slugs.insert(name.clone(), slug);
+    }
+    base_context.insert("category_slugs".into(), json!(slugs));
 
     let mut categories_summaries: Vec<Map<String, Value>> = Vec::new();
     for name in &all_categories {
@@ -500,6 +515,7 @@ pub fn generate_docs(
             .count();
         let mut m = Map::new();
         m.insert("name".to_string(), Value::String(name.clone()));
+        m.insert("slug".to_string(), json!(slugs[name]));
         m.insert("count".to_string(), json!(count));
         categories_summaries.push(m);
     }
@@ -571,7 +587,7 @@ pub fn generate_docs(
         let page_count = chunks.len();
         for (i, chunk) in chunks.into_iter().enumerate() {
             let mut ctx = base_context.clone();
-            let slug = slugify(cat);
+            let slug = &slugs[cat];
             let base = format!("categories/{slug}");
             let (path, previous, next) = pagination_paths(&base, i, page_count);
             ctx.insert("category".to_string(), json!({ "name": cat }));
@@ -708,23 +724,71 @@ pub fn generate_docs(
         }
     }
 
-    copy_public(&output, custom_root.as_deref())?;
-    router.generate(&output)?;
+    copy_public(output_path, custom_root.as_deref())?;
+    router.generate(output_path)?;
+    publish_site(output_path, destination)?;
 
     Ok(())
 }
 
-fn copy_public(output: &str, custom_root: Option<&Path>) -> Result<(), DocsError> {
+// Only retire files previously written by Luna. A registry may also keep a CNAME
+// or other host-specific files in the output directory.
+fn publish_site(staging: &Path, destination: &Path) -> Result<(), DocsError> {
+    const MANIFEST: &str = ".luna-files.json";
+    let manifest = destination.join(MANIFEST);
+    let previous: BTreeSet<PathBuf> = match fs::read(&manifest) {
+        Ok(bytes) => serde_json::from_slice(&bytes)?,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            if destination.join("index-v1.json").is_file()
+                && destination.join("navigation.js").is_file()
+            {
+                return Err(std::io::Error::other("Existing site has no Luna file manifest. Build into a fresh output directory to avoid publishing obsolete files.").into());
+            }
+            BTreeSet::new()
+        }
+        Err(e) => return Err(e.into()),
+    };
+    let current: BTreeSet<_> = collect_files(staging)?
+        .into_iter()
+        .map(|file| file.strip_prefix(staging).unwrap().to_owned())
+        .collect();
+    let root = destination.canonicalize()?;
+    for path in previous.difference(&current) {
+        if !path
+            .components()
+            .all(|c| matches!(c, std::path::Component::Normal(_)))
+        {
+            continue;
+        }
+        let file = destination.join(path);
+        if file.try_exists()? && file.canonicalize()?.starts_with(&root) {
+            fs::remove_file(file)?;
+        }
+    }
+    for path in &current {
+        let file = destination.join(path);
+        fs::create_dir_all(file.parent().unwrap())?;
+        fs::rename(staging.join(path), file)?;
+    }
+    // Persist forward slashes so builds can move between Windows and Unix.
+    let entries: Vec<_> = current
+        .iter()
+        .map(|p| p.to_string_lossy().replace('\\', "/"))
+        .collect();
+    fs::write(manifest, serde_json::to_vec(&entries)?)?;
+    Ok(())
+}
+
+fn copy_public(output: &Path, custom_root: Option<&Path>) -> Result<(), DocsError> {
     for file in Inter::iter() {
-        let path = Path::new(output).join("fonts").join(file.as_ref());
+        let path = output.join("fonts").join(file.as_ref());
         fs::create_dir_all(path.parent().unwrap())?;
         fs::write(path, Inter::get(&file).unwrap().data)?;
     }
     for file in Public::iter() {
         let path = file.as_ref();
         let content = Public::get(path).unwrap();
-        let path = format!("{output}/{path}");
-        let path = Path::new(&path);
+        let path = output.join(path);
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
@@ -738,7 +802,7 @@ fn copy_public(output: &str, custom_root: Option<&Path>) -> Result<(), DocsError
             let rel = file
                 .strip_prefix(&public_root)
                 .map_err(std::io::Error::other)?;
-            let target = Path::new(output).join(rel);
+            let target = output.join(rel);
             if let Some(parent) = target.parent() {
                 fs::create_dir_all(parent)?;
             }

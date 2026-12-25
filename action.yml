@@ -16,10 +16,17 @@ inputs:
     description: 'Index path (input for docs, output for build)'
     required: false
   page_size:
-    description: 'Page size (only for docs command)'
+    description: 'Page size for docs and build'
     required: false
   bundle:
-    description: 'Bundling strategy for docs/build (none, images, all)'
+    description: 'Bundling strategy for docs/build (auto, none, images, all)'
+    required: false
+  inspect:
+    description: 'What to inspect for index or get (assets, authors, asset, author)'
+    default: 'assets'
+    required: false
+  name:
+    description: 'Author name or asset ID for a single author or asset lookup'
     required: false
   custom_root:
     description: 'Custom docs root containing templates, components, layouts, and public files'

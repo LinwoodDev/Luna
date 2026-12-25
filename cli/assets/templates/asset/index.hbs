@@ -9,7 +9,7 @@
     <div class="asset-details col gap-md">
         {{#if asset.description}}<div class="asset-markdown">{{{md asset.description}}}</div>{{/if}}
         <div class="row wrap gap-xs align-center">
-            <small>Version {{asset.current_version.name}}{{#if asset.license}} · {{asset.license}}{{/if}}</small>
+            <small>Version {{asset.current_version.name}}</small>
             {{#if asset.current_version.published}}<time>{{asset.current_version.published}}</time>{{/if}}
         </div>
         {{#if asset.categories}}
@@ -18,7 +18,7 @@
             {{#if ../asset.collection}}
             <a class="btn secondary" href="collections/{{../asset.collection}}.html?type={{query_value ../asset.type}}&amp;category={{query_value this}}">{{this}}</a>
             {{else}}
-            <a class="btn secondary" href="categories/{{slug this}}.html">{{this}}</a>
+            <a class="btn secondary" href="categories/{{lookup ../category_slugs this}}.html">{{this}}</a>
             {{/if}}
             {{/each}}
         </nav>

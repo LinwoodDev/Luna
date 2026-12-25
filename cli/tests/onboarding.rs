@@ -103,6 +103,11 @@ fn starter_builds_with_optional_descriptions_and_pages_path() {
     assert!(html.contains("<base href=\"/my-registry/\""));
     assert!(html.contains("href=\"index-v1.json\""));
     assert!(registry.file("output/index-v1.json").is_file());
+    assert!(
+        fs::read_to_string(registry.file("output/docs/main.css"))
+            .unwrap()
+            .contains("MIT License")
+    );
     assert!(!registry.file("output/index.json").exists());
     assert!(!registry.file("output/docs/index.json").exists());
     let index = fs::read_to_string(registry.file("output/docs/index-v1.json")).unwrap();
@@ -288,6 +293,11 @@ fn mixed_thumbnails_and_dates_are_available_in_static_html_and_json() {
     assert!(site.join(preview).is_file());
     assert!(gallery.contains(&format!(r#"href="{preview}""#)));
     let plain = fs::read_to_string(site.join("example/plain/index.html")).unwrap();
+    assert!(plain.contains("License <strong>MIT</strong>"));
+    for page in ["index", "changes", "images", "download"] {
+        let html = fs::read_to_string(site.join(format!("example/hello/{page}.html"))).unwrap();
+        assert_eq!(html.matches("License <strong>CC0-1.0</strong>").count(), 1);
+    }
     assert!(!plain.contains("library-notice"));
     assert!(!plain.contains("images.html"));
     assert!(!site.join("example/plain/images.html").exists());
@@ -492,11 +502,8 @@ fn preview_uses_current_sources_unless_given_a_directory() {
         BufReader::new(server.stdout.take().unwrap())
             .read_line(&mut line)
             .unwrap();
-        let base = line
-            .trim()
-            .strip_prefix("Listening on ")
-            .unwrap()
-            .replace("localhost", "127.0.0.1");
+        let base = line.trim().strip_prefix("Listening on ").unwrap();
+        assert!(base.starts_with("http://127.0.0.1:"));
         let index = client.get(format!("{base}/index-v1.json")).send();
         let removed = client.get(format!("{base}/removed.html")).send();
         let index = index.map(|r| (r.headers().clone(), r.text()));
@@ -570,6 +577,7 @@ pack = {{ name = "Packs", categories = ["Boards"] }}
     assert!(search.contains(r#"id="search-categories""#));
     assert!(read("collections/notes.html").contains(r#"id="collection-sort""#));
     assert!(read("example/hello/index.html").contains(r#"class="btn secondary download-details""#));
+    assert!(!read("example/hello/index.html").contains("asset-license"));
     for page in [
         "collections/notes.html",
         "example/hello/index.html",
@@ -583,6 +591,136 @@ pack = {{ name = "Packs", categories = ["Boards"] }}
     assert!(read("collections/notes.html").contains(href));
     assert!(read("example/hello/index.html").contains(href));
     assert!(!read("collections/games.html").contains("example/hello/"));
+}
+
+#[test]
+fn rebuild_retires_generated_files_only_after_success() {
+    let registry = Registry::new();
+    registry.ok(&["init"]);
+    registry.ok(&["build"]);
+    let site = registry.file("output/docs");
+    let file = site.join("assets/downloads/example/hello/1.0.0/pack.txt");
+    let page = site.join("example/hello/index.html");
+    let index = site.join("index-v1.json");
+    let first = fs::read(&index).unwrap();
+    assert!(file.is_file() && page.is_file());
+    fs::write(site.join("CNAME"), "example.org").unwrap();
+
+    fs::write(
+        registry.file("content/example/assets/hello/pack.txt"),
+        "changed",
+    )
+    .unwrap();
+    assert!(!registry.run(&["build"]).status.success());
+    assert_eq!(fs::read(&index).unwrap(), first);
+    assert!(file.is_file() && page.is_file());
+
+    fs::write(
+        registry.file("config.toml"),
+        "name = 'Library'\nexclude_categories = ['example']",
+    )
+    .unwrap();
+    registry.ok(&["build"]);
+    assert!(!file.exists() && !page.exists());
+    assert!(!site.join("categories/example.html").exists());
+    assert_eq!(
+        fs::read_to_string(site.join("CNAME")).unwrap(),
+        "example.org"
+    );
+}
+
+#[test]
+fn auto_bundle_leaves_remote_versions_and_images_mode_skips_local_versions() {
+    let registry = Registry::new();
+    registry.ok(&["init"]);
+    registry.ok(&[
+        "create",
+        "asset",
+        "example",
+        "zipped",
+        "--download-url",
+        "https://example.invalid/a.zip",
+        "--sha256",
+        &"0".repeat(64),
+    ]);
+    registry.ok(&["build"]);
+    let index = registry.file("output/docs/index-v1.json");
+    let data = fs::read_to_string(&index).unwrap();
+    assert!(data.contains("https://example.invalid/a.zip"));
+    assert!(data.contains("./assets/downloads/example/hello/1.0.0/pack.txt"));
+    registry.ok(&["build", "--bundle", "images"]);
+    assert!(
+        fs::read_to_string(index)
+            .unwrap()
+            .contains("./content/example/assets/hello/pack.txt")
+    );
+    assert!(
+        !registry
+            .file("output/docs/assets/downloads/example/hello/1.0.0/pack.txt")
+            .exists()
+    );
+}
+
+#[test]
+fn legacy_site_without_a_manifest_is_preserved() {
+    let registry = Registry::new();
+    registry.ok(&["init"]);
+    registry.ok(&["build"]);
+    let site = registry.file("output/docs");
+    fs::remove_file(site.join(".luna-files.json")).unwrap();
+    let result = registry.run(&["build"]);
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("fresh output directory"));
+    assert!(site.join("example/hello/index.html").is_file());
+}
+
+#[test]
+fn inspect_accepts_ids_and_rejects_missing_or_ambiguous_names() {
+    let registry = Registry::new();
+    registry.ok(&["init"]);
+    registry.ok(&["get", "asset", "hello"]);
+    registry.ok(&["create", "author", "alice"]);
+    registry.ok(&[
+        "create",
+        "asset",
+        "alice",
+        "hello",
+        "--file",
+        "content/example/assets/hello/pack.txt",
+    ]);
+    registry.ok(&["generate"]);
+    for cmd in ["index", "get"] {
+        let listing = registry.ok(&[cmd, "assets"]);
+        assert!(String::from_utf8_lossy(&listing.stdout).contains("alice/hello"));
+        let asset = registry.ok(&[cmd, "asset", "example/hello"]);
+        assert!(String::from_utf8_lossy(&asset.stdout).contains("example/hello"));
+        assert!(!registry.run(&[cmd, "asset", "hello"]).status.success());
+        assert!(!registry.run(&[cmd, "asset", "missing"]).status.success());
+        assert!(!registry.run(&[cmd, "author", "missing"]).status.success());
+    }
+}
+
+#[test]
+fn categories_with_colliding_or_non_latin_labels_have_distinct_links() {
+    let registry = Registry::new();
+    registry.ok(&["init"]);
+    let file = registry.file("content/example/assets/hello/config.toml");
+    let text = fs::read_to_string(&file)
+        .unwrap()
+        .replace(r#"["example"]"#, r#"["Game Modes","Game-Modes","日本語"]"#);
+    fs::write(file, text).unwrap();
+    registry.ok(&["build"]);
+    let site = registry.file("output/docs");
+    let catalog = fs::read_to_string(site.join("categories.html")).unwrap();
+    let asset = fs::read_to_string(site.join("example/hello/index.html")).unwrap();
+    let pages: Vec<_> = fs::read_dir(site.join("categories")).unwrap().collect();
+    assert_eq!(pages.len(), 3);
+    for entry in pages {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+        assert_ne!(name, ".html");
+        let href = format!(r#"href="categories/{name}""#);
+        assert!(catalog.contains(&href) && asset.contains(&href), "{href}");
+    }
 }
 
 #[test]

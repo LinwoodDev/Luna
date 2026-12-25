@@ -11,6 +11,9 @@
             <div class="flex row wrap align-center gap-sm">
                 <h1 class="m-none">{{display asset}}</h1>
                 <a class="btn secondary" href="{{asset.author}}/">@{{asset.author}}</a>
+                {{#if asset.license}}
+                <span class="asset-license">License <strong>{{asset.license}}</strong></span>
+                {{/if}}
             </div>
         </section>
         {{#unless (eq activeTab "download")}}

@@ -1,7 +1,6 @@
 {{#> layouts/asset.hbs activeTab="download" tabTitle="Download"}}
 <section class="card paper max-w-xl mh-auto mb-xl">
   <h2 class="m-none">Download {{version.name}}</h2>
-  {{#if asset.license}}<span>License · {{asset.license}}</span>{{/if}}
   {{#if version.published}}<time>{{version.published}}</time>{{/if}}
   <div class="checksum-row">
     <span>SHA-256</span>

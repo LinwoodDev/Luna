@@ -170,6 +170,9 @@ struct PreviewArgs {
     /// The port to serve on.
     #[arg(short, long, default_value_t = 8000)]
     port: u16,
+    /// IP address to listen on. Use 0.0.0.0 to share on your network.
+    #[arg(long, default_value = "127.0.0.1")]
+    host: std::net::IpAddr,
 }
 
 #[derive(Args, Clone)]
@@ -180,9 +183,14 @@ struct InspectArgs {
 
 #[derive(Subcommand, Clone)]
 enum InspectCommands {
-    Author { name: String },
+    Author {
+        name: String,
+    },
     Authors,
-    Asset { name: String },
+    /// Look up author/name or a unique short name
+    Asset {
+        name: String,
+    },
     Assets,
 }
 
@@ -198,7 +206,7 @@ struct DocsArgs {
     #[arg(long, default_value_t = 20)]
     page_size: usize,
     /// The strategy for bundling assets.
-    #[arg(long, default_value_t = docs::BundleStrategy::Images, value_enum)]
+    #[arg(long, default_value_t = docs::BundleStrategy::Auto, value_enum)]
     bundle: docs::BundleStrategy,
     /// Optional root directory for custom docs templates and static files.
     ///
@@ -281,12 +289,12 @@ fn main() -> Result<()> {
 fn inspect(data: &RepositoryData, args: &InspectArgs) -> Result<()> {
     match &args.command {
         InspectCommands::Author { name } => {
-            let author = data.authors.iter().find(|a| a.name == *name);
-            if let Some(author) = author {
-                println!("{:#?}", author);
-            } else {
-                println!("Author not found");
-            }
+            let author = data
+                .authors
+                .iter()
+                .find(|a| a.name == *name)
+                .with_context(|| format!("Author not found: {name}"))?;
+            println!("{author:#?}");
         }
         InspectCommands::Authors => {
             for author in &data.authors {
@@ -294,16 +302,22 @@ fn inspect(data: &RepositoryData, args: &InspectArgs) -> Result<()> {
             }
         }
         InspectCommands::Asset { name } => {
-            let asset = data.assets.iter().find(|a| a.name == *name);
-            if let Some(asset) = asset {
-                println!("{:#?}", asset);
-            } else {
-                println!("Asset not found");
-            }
+            let mut matches = data
+                .assets
+                .iter()
+                .filter(|a| a.id == *name || a.name == *name);
+            let asset = matches
+                .next()
+                .with_context(|| format!("Asset not found: {name}"))?;
+            anyhow::ensure!(
+                matches.next().is_none(),
+                "Ambiguous asset name '{name}'. Use author/name."
+            );
+            println!("{asset:#?}");
         }
         InspectCommands::Assets => {
             for asset in &data.assets {
-                println!("{}", asset.name);
+                println!("{}", asset.id);
             }
         }
     }
@@ -405,12 +419,9 @@ fn preview(args: &PreviewArgs) -> Result<()> {
                     response
                 },
             ));
-        let addr = std::net::SocketAddr::from(([0, 0, 0, 0], args.port));
+        let addr = std::net::SocketAddr::new(args.host, args.port);
         let listener = tokio::net::TcpListener::bind(addr).await?;
-        println!(
-            "Listening on http://localhost:{}",
-            listener.local_addr()?.port()
-        );
+        println!("Listening on http://{}", listener.local_addr()?);
         axum::serve(listener, app)
             .with_graceful_shutdown(async {
                 let _ = tokio::signal::ctrl_c().await;

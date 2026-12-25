@@ -314,6 +314,16 @@ input[type="search"], .search-link .flex {
     line-height: 1.2;
 }
 
+.asset-license {
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+    color: var(--ls-background-text-light);
+}
+
+.asset-license strong {
+    color: var(--ls-background-text);
+}
+
 .asset-header .asset-icon {
     width: 4rem;
     height: 4rem;
