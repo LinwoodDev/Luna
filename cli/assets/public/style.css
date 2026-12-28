@@ -174,12 +174,15 @@ main:has(.browse-links) + footer .browse-link {
 
 .asset-grid, .browse-links {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     gap: 1rem;
     list-style: none;
     padding: 0;
     margin: 0 auto;
     max-width: 75rem;
+}
+
+.asset-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
 }
 
 .asset-grid > li {
@@ -194,6 +197,8 @@ main:has(.browse-links) + footer .browse-link {
 }
 
 .browse-links {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     max-width: 32rem;
 }
 
@@ -602,6 +607,9 @@ input[type="search"], .search-link .flex {
 
     .asset-grid, .browse-links, .collection .collection-grid {
         gap: 0.75rem;
+    }
+
+    .asset-grid, .collection .collection-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
