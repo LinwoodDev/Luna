@@ -1,8 +1,7 @@
 {{#> layouts/asset.hbs activeTab="changes" tabTitle="Changelog"}}
 <ol class="release-list col gap-sm p-none" aria-label="Releases">
-    {{> components/release.hbs version=asset.current_version asset_id=asset.id latest=true}}
-    {{#each asset.previous_versions}}
-    {{> components/release.hbs version=this asset_id=../asset.id latest=false}}
+    {{#each asset.versions}}
+    {{> components/release.hbs version=this asset_id=../asset.id latest=@first}}
     {{/each}}
 </ol>
 {{/layouts/asset.hbs}}

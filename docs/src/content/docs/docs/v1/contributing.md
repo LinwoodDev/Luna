@@ -21,6 +21,6 @@ Configure required checks in GitHub's branch protection settings or rulesets. In
 
 ## Update an asset version
 
-Move the old `[current_version]` fields to a `[[previous_versions]]` block. Add a new `[current_version]` containing the new version, changelog, download URL, and checksum. Keep old files available while their versions are listed.
+Prepend a new `[[versions]]` entry with the name, changes, download URL and SHA-256. Keep older entries and their files available.
 
 Calculate a new checksum whenever the file changes. `check` verifies digest format; `build --bundle all` verifies the file contents. Use a real, reachable download URL or a relative file committed in the registry. Include source and license details so maintainers can approve redistribution.

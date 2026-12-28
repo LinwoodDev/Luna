@@ -5,9 +5,8 @@ author = "example"
 id = "example/hello"
 summary = "Your first working asset"
 categories = ["example"]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "Initial release. Sample content is available under CC0-1.0."
 download_url = "./content/example/assets/hello/pack.txt"

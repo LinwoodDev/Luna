@@ -15,9 +15,8 @@ type = "pack"
 categories = ["Styles", "Palettes"]
 license = "CC0-1.0"
 previews = [{ path = "./content/north/assets/tundra/tundra.svg" }]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "Includes five solid fills that can be copied into a drawing or sampled with an eyedropper."
 download_url = "./content/north/assets/tundra/tundra.svg"

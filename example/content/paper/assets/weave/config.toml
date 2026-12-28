@@ -14,9 +14,8 @@ categories = ["Boards", "Textures"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/paper/assets/weave/weave.svg" }
 previews = [{ path = "./content/paper/assets/weave/weave.svg" }]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "The square repeats a 40-unit pattern six times in each direction."
 download_url = "./content/paper/assets/weave/weave.svg"

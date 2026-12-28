@@ -46,9 +46,6 @@
             "null"
           ]
         },
-        "current_version": {
-          "$ref": "#/$defs/Version"
-        },
         "description": {
           "type": [
             "string",
@@ -81,12 +78,6 @@
             "array",
             "null"
           ]
-        },
-        "previous_versions": {
-          "items": {
-            "$ref": "#/$defs/Version"
-          },
-          "type": "array"
         },
         "source": {
           "type": [
@@ -122,6 +113,14 @@
             "null"
           ]
         },
+        "versions": {
+          "description": "Newest first. The first entry is the current release.",
+          "items": {
+            "$ref": "#/$defs/Version"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "website": {
           "type": [
             "string",
@@ -133,8 +132,7 @@
         "author",
         "name",
         "id",
-        "current_version",
-        "previous_versions"
+        "versions"
       ],
       "type": "object"
     },

@@ -10,6 +10,6 @@ Use an issue to report a broken download or page, request an asset, or discuss a
 6. Commit the source TOML and asset files. Generated `output/` files are ignored. Push your branch and open a PR to `main`; explain the change and link the issue.
 7. The **Validate registry** check validates metadata, downloads files, verifies their checksums, and builds the site. Review its logs if it fails. A maintainer reviews the PR and merges it; a successful build on `main` publishes the update.
 
-For a new version, move the old `[current_version]` fields into a `[[previous_versions]]` block and create a new `[current_version]` with its version, changes, download URL, and SHA-256. Keep old files available while old versions remain listed.
+Prepend a new `[[versions]]` entry with the name, changes, download URL and SHA-256. Keep older entries and their files available.
 
 Calculate a checksum with `sha256sum FILE` on Linux, `shasum -a 256 FILE` on macOS, or `Get-FileHash FILE -Algorithm SHA256` in PowerShell. Changing file contents requires updating the checksum. `luna_cli check` validates metadata and digest format; `luna_cli build --bundle all` verifies the actual bytes and fails on missing downloads or mismatches.

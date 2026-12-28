@@ -9,8 +9,8 @@
     <div class="asset-details col gap-md">
         {{#if asset.description}}<div class="asset-markdown">{{{md asset.description}}}</div>{{/if}}
         <div class="row wrap gap-xs align-center">
-            <small>Version {{asset.current_version.name}}</small>
-            {{#if asset.current_version.published}}<time>{{asset.current_version.published}}</time>{{/if}}
+            <small>Version {{asset.versions.[0].name}}</small>
+            {{#if asset.versions.[0].published}}<time>{{asset.versions.[0].published}}</time>{{/if}}
         </div>
         {{#if asset.categories}}
         <nav class="row wrap gap-xs" aria-label="Categories">

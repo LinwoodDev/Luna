@@ -14,9 +14,8 @@ categories = ["Backgrounds"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/north/assets/fjord/fjord.svg" }
 previews = [{ path = "./content/north/assets/fjord/fjord.svg" }]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "Uses five flat colors, with the foreground in deep blue-green."
 download_url = "./content/north/assets/fjord/fjord.svg"

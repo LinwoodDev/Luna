@@ -63,9 +63,8 @@ author = "alice"
 id = "alice/my-pack"
 description = "Describe the contents, source, and license of your pack."
 categories = ["template"]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "Initial release"
 download_url = "./packs/my-pack.zip"
@@ -82,7 +81,7 @@ Compute SHA-256 with `sha256sum FILE` on Linux, `shasum -a 256 FILE` on macOS, o
 
 ## Images
 
-Add image fields before `[current_version]` in the asset configuration. Local paths resolve from the registry root, where you run Luna. Use forward slashes and avoid whitespace. A leading `./` is optional.
+Add image fields before `[[versions]]` in the asset configuration. Local paths resolve from the registry root, where you run Luna. Use forward slashes and avoid whitespace. A leading `./` is optional.
 
 ```toml
 thumbnail = { path = "images/icon.png" }

@@ -17,9 +17,8 @@ previews = [
   { path = "./content/codedoctor/assets/another-testasset/another-testasset.svg" },
   { path = "./content/codedoctor/assets/another-testasset/journal.svg" },
 ]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "Includes a 48-unit repeating tile with two rows of waves."
 download_url = "./content/codedoctor/assets/another-testasset/another-testasset.svg"

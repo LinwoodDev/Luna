@@ -308,7 +308,7 @@ export async function initSearch() {
         key: item.id,
         href: encodeURIComponent(item.author) + "/" + encodeURIComponent(item.name) + "/",
         title: item.display_name || item.name,
-        detail: [item.collectionName, item.typeName, `@${item.author}`, item.current_version.name].filter(Boolean).join(" · "),
+        detail: [item.collectionName, item.typeName, `@${item.author}`, item.versions[0].name].filter(Boolean).join(" · "),
         description: item.summary,
         preview: item.thumbnail?.url || item.previews?.[0]?.url,
       }));

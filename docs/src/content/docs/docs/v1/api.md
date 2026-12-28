@@ -23,16 +23,17 @@ Assets use the `{author}/{name}` namespace. Consumers should treat `id`, `author
   "display_name": "Starter Pack",
   "license": "CC-BY-4.0",
   "categories": ["texture-pack"],
-  "current_version": {
+  "versions": [{
     "name": "1.0.0",
     "changes": "First release",
     "published": "2026-01-03",
     "download_url": "./packs/starter.zip",
     "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-  },
-  "previous_versions": []
+  }]
 }
 ```
+
+List at least one version in `versions`, newest first. The first entry supplies the main download. The remaining entries appear in the changelog in the order provided.
 
 The generated site links to its own `index-v1.json` in the footer. Publish the contents of `output/docs/` together. With `--bundle all`, this index points to the copied files. Resolve relative URLs against the URL of that index, including any hosting subdirectory. The separate `output/index-v1.json` retains the source paths.
 

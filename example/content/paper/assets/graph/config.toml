@@ -17,9 +17,8 @@ previews = [
   { path = "./content/paper/assets/graph/graph.svg" },
   { path = "./content/paper/assets/graph/room.svg" },
 ]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "Each five-square block has a darker outline for counting longer distances."
 download_url = "./content/paper/assets/graph/graph.svg"

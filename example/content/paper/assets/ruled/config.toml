@@ -13,9 +13,8 @@ type = "pack"
 categories = ["Templates"]
 license = "CC0-1.0"
 previews = [{ path = "./content/paper/assets/ruled/ruled.svg" }]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "The first and last rules sit half a line from the edge so stacked pages keep even spacing."
 download_url = "./content/paper/assets/ruled/ruled.svg"

@@ -11,9 +11,8 @@ type = "pack"
 categories = ["Templates"]
 license = "CC0-1.0"
 previews = [{ path = "./content/codedoctor/assets/testasset/testasset.svg" }]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "The sheet has 16 rows and 16 columns of evenly spaced dots."
 download_url = "./content/codedoctor/assets/testasset/testasset.svg"

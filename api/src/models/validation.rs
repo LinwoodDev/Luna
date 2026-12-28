@@ -267,17 +267,14 @@ fn validate_asset(
         require_name(format!("{path}.categories[{index}]"), category, errors);
     }
 
-    validate_version(
-        &asset.current_version,
-        &format!("{path}.current_version"),
-        errors,
-    );
-    for (index, version) in asset.previous_versions.iter().enumerate() {
-        validate_version(
-            version,
-            &format!("{path}.previous_versions[{index}]"),
-            errors,
-        );
+    if asset.versions.is_empty() {
+        errors.push(ValidationError::new(
+            format!("{path}.versions"),
+            "expected at least one version",
+        ));
+    }
+    for (index, version) in asset.versions.iter().enumerate() {
+        validate_version(version, &format!("{path}.versions[{index}]"), errors);
     }
 }
 
@@ -407,7 +404,7 @@ mod tests {
                 author: "linwood".to_string(),
                 name: "starter-pack".to_string(),
                 id: "linwood/starter-pack".to_string(),
-                current_version: valid_version(),
+                versions: vec![valid_version()],
                 ..Default::default()
             }],
             ..Default::default()
@@ -492,8 +489,8 @@ mod tests {
             asset.collection = Some(collection.into());
             asset.asset_type = Some(key.into());
             asset.categories = vec!["Templates".into(), "Styles".into()];
-            asset.previous_versions.push(asset.current_version.clone());
-            asset.current_version.name = "2.0".into();
+            asset.versions.push(asset.versions[0].clone());
+            asset.versions[0].name = "2.0".into();
             let index = repo.to_index().unwrap();
             let copy = RepositoryData::from_index(&index).unwrap();
             copy.validate().unwrap();
@@ -512,6 +509,14 @@ mod tests {
             kind.format = Some("dev.linwood.butterfly.pack ".into());
             assert!(repo.validate().is_err());
         }
+    }
+
+    #[test]
+    fn rejects_empty_versions() {
+        let mut repository = valid_repository();
+        repository.assets[0].versions.clear();
+        let errors = repository.validate().unwrap_err();
+        assert_eq!(errors.errors()[0].path, "assets[0].versions");
     }
 
     #[test]
@@ -539,7 +544,7 @@ mod tests {
         let mut repository = valid_repository();
         repository.assets[0].author = "missing".to_string();
         repository.assets[0].id = "missing/starter-pack".to_string();
-        repository.assets[0].current_version.sha256 = "nope".to_string();
+        repository.assets[0].versions[0].sha256 = "nope".to_string();
 
         let errors = repository.validate().unwrap_err();
 
@@ -553,7 +558,7 @@ mod tests {
             errors
                 .errors()
                 .iter()
-                .any(|error| error.path == "assets[0].current_version.sha256")
+                .any(|error| error.path == "assets[0].versions[0].sha256")
         );
     }
 }

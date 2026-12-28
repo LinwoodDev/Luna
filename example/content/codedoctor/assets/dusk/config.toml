@@ -18,9 +18,8 @@ previews = [
   { path = "./content/codedoctor/assets/dusk/dusk.svg" },
   { path = "./content/codedoctor/assets/dusk/skyline.svg" },
 ]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "Five equal-width swatches, each an editable rectangle."
 download_url = "./content/codedoctor/assets/dusk/dusk.svg"

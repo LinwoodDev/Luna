@@ -25,7 +25,7 @@
         <h2 class="m-none mb-sm">Published assets ({{len assets}})</h2>
         <ul class="col gap-sm p-none">
             {{#each assets}}
-            {{> components/item.hbs href=(concat author "/" name "/") title=(display this) description=summary key=id image=thumbnail.url detail=(concat "Version " current_version.name) }}
+            {{> components/item.hbs href=(concat author "/" name "/") title=(display this) description=summary key=id image=thumbnail.url detail=(concat "Version " versions.[0].name) }}
             {{else}}
             <li class="card paper">No assets found.</li>
             {{/each}}

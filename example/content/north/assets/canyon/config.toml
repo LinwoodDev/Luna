@@ -14,9 +14,8 @@ categories = ["Adventure"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/north/assets/canyon/canyon.svg" }
 previews = [{ path = "./content/north/assets/canyon/canyon.svg" }]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "Includes a square composition with a warm sky and three overlapping ridges."
 download_url = "./content/north/assets/canyon/canyon.svg"

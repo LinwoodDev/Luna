@@ -19,14 +19,14 @@ previews = [
   { path = "./content/north/assets/alpine/alpine-original.svg" },
 ]
 
-[[previous_versions]]
-name = "1.0.0"
-changes = "The original palette uses lighter blues for the middle ridge and foreground."
-download_url = "./content/north/assets/alpine/alpine-original.svg"
-sha256 = "f6936c33c5521547007c611cd34c26bd4dd4fa7c583e2c2f958799d9d7f9944b"
-
-[current_version]
+[[versions]]
 name = "1.1.0"
 changes = "Darkened the two nearest ridges so the layers remain distinct at thumbnail size. The sky, sun and outlines are unchanged."
 download_url = "./content/north/assets/alpine/alpine.svg"
 sha256 = "9c5ec98742d8807ecbf8ede83b4a81fbae005428d6b184f78978d3256c1ebf26"
+
+[[versions]]
+name = "1.0.0"
+changes = "The original palette uses lighter blues for the middle ridge and foreground."
+download_url = "./content/north/assets/alpine/alpine-original.svg"
+sha256 = "f6936c33c5521547007c611cd34c26bd4dd4fa7c583e2c2f958799d9d7f9944b"

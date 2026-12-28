@@ -16,9 +16,8 @@ categories = ["Palettes"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/paper/assets/zest/zest.svg" }
 previews = [{ path = "./content/paper/assets/zest/zest.svg" }]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "Five equal swatches progress from leaf green through yellow to orange."
 download_url = "./content/paper/assets/zest/zest.svg"

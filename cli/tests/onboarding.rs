@@ -113,7 +113,7 @@ fn starter_builds_with_optional_descriptions_and_pages_path() {
     let index = fs::read_to_string(registry.file("output/docs/index-v1.json")).unwrap();
     let data: serde_json::Value = serde_json::from_str(&index).unwrap();
     assert_eq!(data["file_version"], 1);
-    let url = data["assets"][0]["current_version"]["download_url"]
+    let url = data["assets"][0]["versions"][0]["download_url"]
         .as_str()
         .unwrap();
     assert!(registry.file("output/docs").join(url).is_file());
@@ -136,8 +136,8 @@ fn create_author_and_local_asset_are_ready_to_publish() {
     registry.ok(&["create", "asset", "alice", "pack", "--file", "./pack.txt"]);
     let config = registry.file("content/alice/assets/pack/config.toml");
     let mut asset: toml::Value = toml::from_str(&fs::read_to_string(&config).unwrap()).unwrap();
-    asset["current_version"]["sha256"] = toml::Value::String(
-        asset["current_version"]["sha256"]
+    asset["versions"][0]["sha256"] = toml::Value::String(
+        asset["versions"][0]["sha256"]
             .as_str()
             .unwrap()
             .to_uppercase(),
@@ -177,7 +177,7 @@ fn metadata_checks_do_not_replace_byte_verification() {
     let config = registry.file("content/example/assets/hello/config.toml");
     let text = fs::read_to_string(&config).unwrap();
     let mut value: toml::Value = toml::from_str(&text).unwrap();
-    value["current_version"]["sha256"] = toml::Value::String("0".repeat(64));
+    value["versions"][0]["sha256"] = toml::Value::String("0".repeat(64));
     fs::write(config, toml::to_string(&value).unwrap()).unwrap();
     registry.ok(&["check"]);
     let output = registry.run(&["build", "--bundle", "all"]);
@@ -260,10 +260,7 @@ fn mixed_thumbnails_and_dates_are_available_in_static_html_and_json() {
     let data = luna_api::models::RepositoryData::from_index(&index).unwrap();
     data.validate().unwrap();
     let json: serde_json::Value = serde_json::from_str(&index).unwrap();
-    assert_eq!(
-        json["assets"][0]["current_version"]["published"],
-        "2026-01-03"
-    );
+    assert_eq!(json["assets"][0]["versions"][0]["published"], "2026-01-03");
     assert_eq!(json["assets"][1]["license"], "MIT");
     let thumbnail = data.assets[0].thumbnail.as_ref().unwrap().url.as_str();
     assert!(site.join(thumbnail).is_file());
@@ -347,10 +344,10 @@ fn changelog_links_each_release_once() {
     let config = registry.file("content/example/assets/hello/config.toml");
     let source = fs::read_to_string(&config).unwrap();
     let mut asset: toml::Value = toml::from_str(&source).unwrap();
-    let mut old = asset["current_version"].clone();
+    let mut old = asset["versions"][0].clone();
     old["name"] = "0.9.0".into();
     old["changes"] = "First beta".into();
-    asset["previous_versions"] = toml::Value::Array(vec![old]);
+    asset["versions"].as_array_mut().unwrap().push(old);
     fs::write(config, toml::to_string(&asset).unwrap()).unwrap();
 
     registry.ok(&["build", "--bundle", "all"]);

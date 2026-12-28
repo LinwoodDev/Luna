@@ -236,10 +236,7 @@ fn bundle_assets(
         }
 
         if matches!(strategy, BundleStrategy::All | BundleStrategy::Auto) {
-            // Bundle Versions
-            for version in std::iter::once(&mut asset.current_version)
-                .chain(asset.previous_versions.iter_mut())
-            {
+            for version in &mut asset.versions {
                 if *strategy == BundleStrategy::Auto && is_remote(&version.download_url) {
                     continue;
                 }
@@ -710,10 +707,9 @@ pub fn generate_docs(
         };
         build_download_page(
             &format!("{}/{}/download.html", asset.author, asset.name),
-            &asset.current_version,
+            &asset.versions[0],
         )?;
-        for version in std::iter::once(&asset.current_version).chain(asset.previous_versions.iter())
-        {
+        for version in &asset.versions {
             build_download_page(
                 &format!(
                     "{}/{}/download/{}.html",

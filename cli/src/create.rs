@@ -140,13 +140,13 @@ pub fn create_asset(args: &CreateAssetArgs) -> anyhow::Result<()> {
         display_name: args.display_name.clone(),
         license: args.license.clone(),
         description: args.description.clone(),
-        current_version: luna_api::models::asset::Version {
+        versions: vec![luna_api::models::asset::Version {
             name: args.version_name.clone(),
             changes: "Initial release".to_string(),
             download_url,
             sha256,
             ..Default::default()
-        },
+        }],
         ..Default::default()
     };
     let toml = toml::to_string(&asset)?;
@@ -179,7 +179,7 @@ pub fn create_asset(args: &CreateAssetArgs) -> anyhow::Result<()> {
     println!("Asset file created at {}", asset_path.display());
     if args.file.is_none() && args.download_url.is_none() {
         println!(
-            "Set current_version.download_url and current_version.sha256 in config.toml before running luna_cli check."
+            "Set download_url and sha256 under [[versions]] in config.toml before running luna_cli check."
         );
     }
     Ok(())

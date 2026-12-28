@@ -14,9 +14,8 @@ categories = ["Components", "Textures"]
 license = "CC0-1.0"
 thumbnail = { path = "./content/codedoctor/assets/mosaic/mosaic.svg" }
 previews = [{ path = "./content/codedoctor/assets/mosaic/mosaic.svg" }]
-previous_versions = []
 
-[current_version]
+[[versions]]
 name = "1.0.0"
 changes = "The tile combines one diagonal split with a centered circle."
 download_url = "./content/codedoctor/assets/mosaic/mosaic.svg"

@@ -21,8 +21,9 @@ pub struct Asset {
     pub thumbnail: Option<Resource>,
     #[serde(alias = "preview_urls")]
     pub previews: Option<Vec<Resource>>,
-    pub current_version: Version,
-    pub previous_versions: Vec<Version>,
+    /// Newest first. The first entry is the current release.
+    #[schemars(length(min = 1))]
+    pub versions: Vec<Version>,
     pub summary: Option<String>,
     pub description: Option<String>,
     pub sponsor: Option<String>,
