@@ -210,9 +210,19 @@ if (copyIndex && navigator.clipboard?.writeText) {
   });
 }
 
-// Back/forward must also restore filters in browsers without the Navigation API.
+// History can traverse within this document without an intercepted navigate
+// event. In that case the address changes but the previous page stays mounted.
+let renderedPath = location.pathname;
+window.addEventListener("popstate", () => {
+  if (window.navigation?.transition) return;
+  if (location.pathname !== renderedPath) {
+    location.reload();
+    return;
+  }
+  restoreCollection?.();
+});
+
 if (!window.navigation || !("intercept" in NavigateEvent.prototype)) {
-  window.addEventListener("popstate", () => restoreCollection?.());
   document.addEventListener("click", event => {
     const link = event.target.closest("a[href]:not([target]):not([download])");
     if (!link || link.origin !== location.origin || event.defaultPrevented || event.button ||
@@ -325,6 +335,7 @@ if (window.navigation && "intercept" in NavigateEvent.prototype) {
           next.querySelector('meta[property="og:title"]')?.content || next.title;
         document.querySelector(".skip-link").href = url.pathname + url.search + "#content";
         document.querySelector("main").replaceWith(main);
+        renderedPath = url.pathname;
         if (event.navigationType !== "traverse" && !url.hash) window.scrollTo(0, 0);
         (main.querySelector("[autofocus]") || main.querySelector("#content"))
           .focus({ preventScroll: true });
