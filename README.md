@@ -28,11 +28,11 @@
 
 Luna builds a searchable asset library and a versioned JSON index from TOML files. Publish both on any static host. Visitors can browse previews and download files, and apps can read the [JSON index](https://luna.linwood.dev/docs/v1/api/) directly.
 
-Luna is preparing its first 0.1 release. Check [GitHub releases](https://github.com/LinwoodDev/Luna/releases) for published builds.
+Download [Luna 0.1.0](https://github.com/LinwoodDev/Luna/releases/tag/v0.1.0) for Linux, macOS or Windows. Each release includes checksums for the archives.
 
 ## Create your own registry
 
-[Install the Luna CLI](https://luna.linwood.dev/downloads/) or [explore the demo library](https://demo.luna.linwood.dev/).
+[Install the Luna CLI](https://luna.linwood.dev/downloads/) and try the included example.
 
 ```sh
 luna_cli init --path my-registry --name "My registry"
@@ -45,7 +45,7 @@ The starter includes a working example, contribution guide, issue forms, a PR te
 
 ## App integrations
 
-Pack downloads are planned for [Linwood Setonix](https://setonix.linwood.dev) and [Linwood Butterfly](https://butterfly.linwood.dev). To integrate Luna into your own app, see the [API reference](https://luna.linwood.dev/docs/v1/api/).
+Your app can read `index-v1.json` to find assets and check for updates. See the [API reference](https://luna.linwood.dev/docs/v1/api/).
 
 ## Feature status
 
@@ -72,7 +72,7 @@ You can use Luna in your GitHub Actions workflow to generate your site.
 ```yaml
 steps:
   - uses: actions/checkout@v7
-  - uses: LinwoodDev/Luna@4fde2ee59a9315cb5e69d3de13632028ea727e4b
+  - uses: LinwoodDev/Luna@bd17b53d4721a71b7ec09c6fc237b3e9da4a9ab0
     with:
       command: 'build'
       bundle: 'all'

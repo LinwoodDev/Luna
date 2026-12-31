@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Check [GitHub releases](https://github.com/LinwoodDev/Luna/releases) for published versions. The first release targets 0.1.0. Include the output of `luna_cli --version` and your platform in reports. For development builds, include the commit SHA.
+Check [GitHub releases](https://github.com/LinwoodDev/Luna/releases) for published versions. Include the output of `luna_cli --version` and your platform in reports. For development builds, include the commit SHA.
 
 ## Reporting a Vulnerability
 

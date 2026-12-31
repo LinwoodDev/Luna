@@ -6,15 +6,15 @@ Luna keeps asset metadata in TOML files and builds a static website and JSON ind
 
 ## Install Luna
 
-The executable is called `luna_cli`. Use a binary from a [GitHub release](https://github.com/LinwoodDev/Luna/releases) when available, or follow [Build your own](/downloads/build-your-own/). Building from source requires Rust, Node.js 26, and the pnpm version in `cli/package.json`. Once installed, registry authors only need the CLI.
+The executable is called `luna_cli`. Download [Luna 0.1.0](https://github.com/LinwoodDev/Luna/releases/tag/v0.1.0) for your platform or follow [Build your own](/downloads/build-your-own/). Building from source requires Rust, Node.js 26, and the pnpm version in `cli/package.json`. Once installed, registry authors only need the CLI.
 
 Alternatively, use the Docker image in an existing registry directory:
 
 ```sh
-docker run --rm -v "$PWD:/workspace" -w /workspace linwooddev/luna:dev check
+docker run --rm -v "$PWD:/workspace" -w /workspace linwooddev/luna:v0.1.0 check
 ```
 
-The `dev` image follows development builds. After a release, replace `:dev` with the published tag, for example `linwooddev/luna:v0.1.0`.
+Use `linwooddev/luna:dev` to try the latest development build.
 
 ## Create a project
 
